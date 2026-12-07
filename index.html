@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EEM713 Virtual Lab | Set-Associative Cache & Replacement Policies</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --accent: #0f766e;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --hit-bg: #dcfce7;
+      --hit-text: #166534;
+      --miss-bg: #fee2e2;
+      --miss-text: #991b1b;
+      --evict-bg: #fef3c7;
+      --evict-text: #92400e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 1.25rem 2rem;
+      border-bottom: 4px solid #f59e0b;
+    }
+    header .course-tag {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #93c5fd;
+      font-weight: 600;
+    }
+    header h1 {
+      font-size: 1.5rem;
+      margin-top: 0.2rem;
+      font-weight: 700;
+    }
+    header p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-top: 0.25rem;
+    }
+    nav.tabs {
+      display: flex;
+      background: #e2e8f0;
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      overflow-x: auto;
+    }
+    nav.tabs button {
+      background: transparent;
+      border: none;
+      padding: 0.85rem 1.25rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    nav.tabs button:hover {
+      color: var(--primary);
+      background: rgba(255,255,255,0.5);
+    }
+    nav.tabs button.active {
+      color: var(--primary);
+      background: var(--surface);
+      border-bottom: 3px solid var(--primary);
+    }
+    main {
+      max-width: 1320px;
+      margin: 1.5rem auto;
+      padding: 0 1.25rem 3rem;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card h2 {
+      font-size: 1.18rem;
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .card h3 {
+      font-size: 1rem;
+      color: var(--text);
+      margin: 1rem 0 0.4rem;
+    }
+    p, li { font-size: 0.94rem; color: #1e293b; }
+    ul, ol { padding-left: 1.4rem; margin-bottom: 0.75rem; }
+    li { margin-bottom: 0.35rem; }
+    .formula-box {
+      background: #f1f5f9;
+      border-left: 4px solid var(--primary-light);
+      padding: 0.85rem 1rem;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.92rem;
+      margin: 0.75rem 0;
+      border-radius: 0 6px 6px 0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    select, input[type="number"], input[type="text"], textarea {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea {
+      font-family: "Courier New", Courier, monospace;
+      resize: vertical;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    button.btn {
+      padding: 0.52rem 0.95rem;
+      border: none;
+      border-radius: 5px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary { background: var(--primary-light); color: #fff; }
+    .btn-primary:hover { background: var(--primary); }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #115e59; }
+    .btn-warning { background: #d97706; color: #fff; }
+    .btn-warning:hover { background: #b45309; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.7rem 0.9rem;
+      text-align: center;
+    }
+    .metric-box .val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .metric-box .lbl {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .addr-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+    }
+    .bit-seg {
+      padding: 0.3rem 0.6rem;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .seg-tag { background: #1d4ed8; color: #dbeafe; }
+    .seg-idx { background: #0f766e; color: #ccfbf1; }
+    .seg-off { background: #b45309; color: #fef3c7; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.18rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-hit { background: var(--hit-bg); color: var(--hit-text); }
+    .badge-miss { background: var(--miss-bg); color: var(--miss-text); }
+    .badge-evict { background: var(--evict-bg); color: var(--evict-text); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.48rem 0.6rem;
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    tr.active-set {
+      background: #eff6ff;
+      outline: 2px solid var(--primary-light);
+    }
+    .way-cell {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.82rem;
+    }
+    .way-hit { background: #dcfce7 !important; font-weight: 700; }
+    .way-fill { background: #dbeafe !important; font-weight: 700; }
+    .table-scroll {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .quiz-q {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+      margin-bottom: 0.9rem;
+    }
+    .quiz-q p.q-title { font-weight: 700; margin-bottom: 0.55rem; }
+    .quiz-opt {
+      display: block;
+      margin: 0.35rem 0;
+      font-weight: 400;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .quiz-opt input { width: auto; margin-right: 0.5rem; }
+    .quiz-feedback {
+      margin-top: 0.5rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: none;
+    }
+    canvas {
+      width: 100%;
+      max-width: 100%;
+      height: 340px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="course-tag">EEM713 Computer Architecture • Virtual Laboratory (Problem 15)</div>
+  <h1>Set-Associative Cache &amp; Block Replacement Policies</h1>
+  <p>Interactive step-by-step cache organization simulator comparing 1-way, 2-way, 4-way, 8-way, and Fully Associative mappings under LRU, FIFO, and Seeded Random policies.</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="theory">1. Aim &amp; Theory</button>
+  <button class="tab-btn" data-tab="procedure">2. Procedure</button>
+  <button class="tab-btn" data-tab="pretest">3. Pre-Test (5 Qs)</button>
+  <button class="tab-btn" data-tab="simulation">4. Simulation Lab</button>
+  <button class="tab-btn" data-tab="posttest">5. Post-Test (5 Qs)</button>
+</nav>
+
+<main>
+  <!-- TAB 1: THEORY -->
+  <section id="theory" class="tab-panel active">
+    <div class="card">
+      <h2>Aim</h2>
+      <p>To analyze how cache associativity (Direct-Mapped, 2-Way, 4-Way, 8-Way, and Fully Associative) and block replacement policies (LRU, FIFO, and deterministic Seeded Random) govern cache hit ratios, conflict misses, and internal cache line state transitions.</p>
+    </div>
+
+    <div class="card">
+      <h2>Theoretical Background</h2>
+      <p>A CPU cache bridges the latency gap between fast processor registers and slower main memory by exploiting <strong>temporal locality</strong> (recently accessed blocks are likely to be accessed again soon) and <strong>spatial locality</strong> (addresses near a recently accessed address are likely to be referenced soon).</p>
+
+      <h3>1. Cache Geometry &amp; Address Partitioning</h3>
+      <p>Given total cache capacity $C$ bytes, block (line) size $B$ bytes, and associativity $E$ (number of ways per set):</p>
+      <div class="formula-box">
+        Total Cache Lines (N) = C / B<br/>
+        Number of Sets (S)    = N / E = C / (B &times; E)<br/>
+        Block Offset Bits (b) = log2(B)<br/>
+        Set Index Bits (s)    = log2(S)<br/>
+        Tag Bits (t)          = Address Width (W) - (s + b)
+      </div>
+
+      <!-- Clean SVG schematic of address decomposition -->
+      <svg viewBox="0 0 760 110" width="100%" height="110" style="max-width:760px; display:block; margin:0.75rem 0; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+        <rect x="20" y="25" width="360" height="44" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" rx="4"/>
+        <text x="200" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">Tag (t bits)</text>
+        <rect x="380" y="25" width="200" height="44" fill="#ccfbf1" stroke="#0f766e" stroke-width="2" rx="4"/>
+        <text x="480" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#115e59">Set Index (s bits)</text>
+        <rect x="580" y="25" width="160" height="44" fill="#fef3c7" stroke="#b45309" stroke-width="2" rx="4"/>
+        <text x="660" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#92400e">Block Offset (b bits)</text>
+        <text x="20" y="92" font-family="sans-serif" font-size="12" fill="#475569">MSB (Bit W-1)</text>
+        <text x="480" y="92" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#475569">Selects 1 of S sets</text>
+        <text x="740" y="92" text-anchor="end" font-family="sans-serif" font-size="12" fill="#475569">LSB (Bit 0)</text>
+      </svg>
+
+      <h3>2. Mapping Organizations</h3>
+      <ul>
+        <li><strong>Direct-Mapped ($E = 1$):</strong> Each memory block maps to exactly one set ($S = N$). Simple hardware (1 tag comparator), zero replacement choice, but high conflict misses when two active blocks share a set index.</li>
+        <li><strong>$E$-Way Set-Associative ($E \in \{2, 4, 8\}$):</strong> Each memory block maps to a unique set $i = (	ext{Block Address}) mod S$, and can reside in any of the $E$ ways within set $i$.</li>
+        <li><strong>Fully Associative ($E = N, S = 1$):</strong> Every memory block can be placed in any cache line ($s = 0$ index bits). Eliminates conflict misses completely, requiring $N$ parallel tag comparators.</li>
+      </ul>
+
+      <h3>3. Block Replacement Policies (when a target set is full)</h3>
+      <ul>
+        <li><strong>Least Recently Used (LRU):</strong> Evicts the way whose last access (hit or fill) occurred furthest in the past. Approximates optimal replacement under temporal locality.</li>
+        <li><strong>First-In, First-Out (FIFO):</strong> Evicts the way that was loaded into the set earliest, ignoring subsequent cache hits to that line.</li>
+        <li><strong>Seeded Random:</strong> Selects a victim way uniformly at random using a deterministic Pseudo-Random Number Generator (Mulberry32 PRNG) initialized with a user-supplied seed for exact experimental repeatability.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- TAB 2: PROCEDURE -->
+  <section id="procedure" class="tab-panel">
+    <div class="card">
+      <h2>Step-by-Step Laboratory Procedure</h2>
+      <ol>
+        <li>Open the <strong>4. Simulation Lab</strong> tab.</li>
+        <li>Configure the architectural parameters: <strong>Address Width</strong> (e.g., 16-bit or 32-bit), <strong>Cache Size</strong> (bytes), <strong>Block Size</strong> (bytes), <strong>Associativity</strong> (1-way, 2-way, 4-way, 8-way, or Fully Associative), <strong>Replacement Policy</strong> (LRU, FIFO, or Seeded Random), and <strong>PRNG Seed</strong>.</li>
+        <li>Select one of the built-in benchmark traces (e.g., <em>Conflict Thrashing Trace</em>, <em>Temporal Locality Loop</em>, or <em>Verification Hand-Calc Trace</em>) or enter your own hex/decimal byte address sequence.</li>
+        <li>Click <strong>Initialize / Reset Trace</strong> to compute the address bit partitioning ($t$, $s$, $b$) and clear all valid bits.</li>
+        <li>Use <strong>Step Forward &rarr;</strong> and <strong>&larr; Step Back</strong> (or <strong>Auto Play</strong>) to execute memory accesses one reference at a time. Observe:
+          <ul>
+            <li>Binary &amp; hexadecimal decomposition into <code>Tag</code>, <code>Set Index</code>, and <code>Block Offset</code>.</li>
+            <li>Target set lookup across all $E$ ways, Hit/Miss outcome, and victim eviction selection.</li>
+            <li>Live updates to Valid bits, Tags, LRU Recency Ranks, and FIFO Load Order inside the <strong>Per-Set Cache State Table</strong>.</li>
+          </ul>
+        </li>
+        <li>Click <strong>Run All Configurations &amp; Compare</strong> to benchmark the exact same trace across all 5 associativities &times; 3 replacement policies (15 configurations) simultaneously, inspecting the comparative table and grouped bar chart.</li>
+        <li>Complete the <strong>5. Post-Test</strong> quiz to verify conceptual mastery.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- TAB 3: PRE-TEST -->
+  <section id="pretest" class="tab-panel">
+    <div class="card">
+      <h2>Pre-Test Self-Evaluation Quiz</h2>
+      <p style="margin-bottom:1rem; color:var(--muted);">Answer all 5 questions before running the simulator to test your baseline understanding.</p>
+      <div id="pretest-container"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="gradeQuiz('pre')">Submit Pre-Test</button>
+        <button class="btn btn-secondary" onclick="resetQuiz('pre')">Reset Answers</button>
+      </div>
+      <div id="pretest-score" style="margin-top:0.85rem; font-weight:700;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SIMULATION LAB -->
+  <section id="simulation" class="tab-panel">
+    <div class="card">
+      <h2>Cache Configuration &amp; Address Trace</h2>
+      <div class="controls-grid">
+        <div>
+          <label for="addrWidth">Address Width (bits)</label>
+          <select id="addrWidth">
+            <option value="8">8-bit (256 B space)</option>
+            <option value="16" selected>16-bit (64 KB space)</option>
+            <option value="32">32-bit (4 GB space)</option>
+          </select>
+        </div>
+        <div>
+          <label for="cacheSize">Total Cache Size (Bytes)</label>
+          <select id="cacheSize">
+            <option value="32">32 Bytes</option>
+            <option value="64" selected>64 Bytes</option>
+            <option value="128">128 Bytes</option>
+            <option value="256">256 Bytes</option>
+            <option value="512">512 Bytes</option>
+          </select>
+        </div>
+        <div>
+          <label for="blockSize">Block / Line Size (Bytes)</label>
+          <select id="blockSize">
+            <option value="4">4 Bytes</option>
+            <option value="8" selected>8 Bytes</option>
+            <option value="16">16 Bytes</option>
+            <option value="32">32 Bytes</option>
+          </select>
+        </div>
+        <div>
+          <label for="associativity">Associativity</label>
+          <select id="associativity">
+            <option value="1">1-Way (Direct-Mapped)</option>
+            <option value="2" selected>2-Way Set-Associative</option>
+            <option value="4">4-Way Set-Associative</option>
+            <option value="8">8-Way Set-Associative</option>
+            <option value="full">Fully Associative</option>
+          </select>
+        </div>
+        <div>
+          <label for="policy">Replacement Policy</label>
+          <select id="policy">
+            <option value="LRU" selected>LRU (Least Recently Used)</option>
+            <option value="FIFO">FIFO (First-In, First-Out)</option>
+            <option value="RANDOM">Seeded Random</option>
+          </select>
+        </div>
+        <div>
+          <label for="prngSeed">Random Seed (Integer)</label>
+          <input type="number" id="prngSeed" value="42" min="1" max="999999" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="presetTrace">Preset Benchmark Traces</label>
+          <select id="presetTrace" onchange="loadPresetTrace()">
+            <option value="thrash">Preset 1: Set Conflict Thrashing (0x00, 0x40, 0x80, 0x00, 0x40...)</option>
+            <option value="lru_vs_fifo">Preset 2: LRU vs FIFO Divergence (0x00, 0x40, 0x00, 0x80, 0x00, 0xC0, 0x00)</option>
+            <option value="spatial_temporal">Preset 3: Mixed Spatial &amp; Temporal Loop</option>
+            <option value="custom">Custom Trace (Edit Box)</option>
+          </select>
+        </div>
+        <div>
+          <label for="traceInput">Memory Byte Addresses (Hex 0x.. or Decimal, comma/space separated)</label>
+          <textarea id="traceInput" rows="2">0x00, 0x40, 0x80, 0x00, 0x40, 0x80, 0x04, 0x44, 0xC0, 0x00, 0x40, 0x80</textarea>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="initSimulation()">Initialize / Reset Trace</button>
+        <button class="btn btn-secondary" id="btnBack" onclick="stepBack()" disabled>&larr; Step Back</button>
+        <button class="btn btn-primary" id="btnStep" onclick="stepForward()">Step Forward &rarr;</button>
+        <button class="btn btn-accent" id="btnPlay" onclick="togglePlay()">Auto Play</button>
+        <button class="btn btn-secondary" onclick="runToEnd()">Run All Steps</button>
+        <button class="btn btn-warning" onclick="runComparisonSuite()">Run All Configurations &amp; Compare</button>
+      </div>
+      <div id="config-warning" style="color:#b91c1c; font-size:0.85rem; font-weight:600; margin-top:0.5rem;"></div>
+    </div>
+
+    <!-- LIVE METRICS & ADDRESS BREAKDOWN -->
+    <div class="card">
+      <h2>Live Execution State &amp; Address Decomposition</h2>
+      <div class="metrics-bar">
+        <div class="metric-box"><div class="val" id="mStep">0 / 0</div><div class="lbl">Step Progress</div></div>
+        <div class="metric-box"><div class="val" id="mGeom">4 Sets &times; 2 Ways</div><div class="lbl">Cache Geometry</div></div>
+        <div class="metric-box"><div class="val" id="mHits" style="color:#15803d;">0</div><div class="lbl">Cache Hits</div></div>
+        <div class="metric-box"><div class="val" id="mMisses" style="color:#b91c1c;">0</div><div class="lbl">Cache Misses</div></div>
+        <div class="metric-box"><div class="val" id="mHitRate">0.0%</div><div class="lbl">Hit Ratio</div></div>
+        <div class="metric-box"><div class="val" id="mEvictions" style="color:#b45309;">0</div><div class="lbl">Evictions</div></div>
+      </div>
+
+      <div class="addr-breakdown" id="addrBreakdown">
+        <span>Click <strong>Step Forward</strong> to inspect binary &amp; hex Tag / Set Index / Offset fields.</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <h3>Per-Set Cache State (Live Ways)</h3>
+          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.4rem;">
+            Highlighted row = active set. Cell format: <code>[V=1] Tag | LRU:r | FIFO:#</code> (LRU rank 0 = Most Recently Used; highest rank = victim).
+          </p>
+          <div class="table-scroll">
+            <table id="cacheStateTable">
+              <thead><tr><th>Set</th><th>Way 0</th><th>Way 1</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>Step-by-Step Access Log</h3>
+            <button class="btn btn-secondary" style="padding:0.25rem 0.6rem; font-size:0.78rem;" onclick="exportLogCSV()">Export CSV</button>
+          </div>
+          <div class="table-scroll" style="margin-top:0.45rem;">
+            <table id="accessLogTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Address</th>
+                  <th>Tag</th>
+                  <th>Set</th>
+                  <th>Result</th>
+                  <th>Way / Action</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MULTI-CONFIG COMPARISON -->
+    <div class="card" id="comparisonCard">
+      <h2>Multi-Configuration Comparison (15 Combinations on Current Trace)</h2>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.8rem;">
+        Compares <strong>1-Way, 2-Way, 4-Way, 8-Way, and Fully Associative</strong> organizations across <strong>LRU, FIFO, and Seeded Random (Seed = <span id="compSeedLbl">42</span>)</strong> for the exact same cache size, block size, and trace.
+      </p>
+
+      <canvas id="comparisonChart" width="900" height="340"></canvas>
+
+      <div class="table-scroll" style="margin-top:1rem;">
+        <table id="comparisonTable">
+          <thead>
+            <tr>
+              <th>Associativity</th>
+              <th>Sets &times; Ways</th>
+              <th>Policy</th>
+              <th>Hits</th>
+              <th>Misses</th>
+              <th>Evictions</th>
+              <th>Hit Ratio (%)</th>
+              <th>Miss Rate (%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="8" style="text-align:center; color:var(--muted);">Click "Run All Configurations &amp; Compare" above to generate benchmark table &amp; chart.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: POST-TEST -->
+  <section id="posttest" class="tab-panel">
+    <div class="card">
+      <h2>Post-Test Self-Evaluation Quiz</h2>
+      <p style="margin-bottom:1rem; color:var(--muted);">Verify your understanding of set-associative mapping, address bit splits, and replacement behavior.</p>
+      <div id="posttest-container"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="gradeQuiz('post')">Submit Post-Test</button>
+        <button class="btn btn-secondary" onclick="resetQuiz('post')">Reset Answers</button>
+      </div>
+      <div id="posttest-score" style="margin-top:0.85rem; font-weight:700;"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // --- TAB NAVIGATION ---
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // --- DETERMINISTIC SEEDED PRNG (Mulberry32) ---
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0;
+      a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // --- PRESET TRACES ---
+  const PRESETS = {
+    thrash: "0x00, 0x40, 0x80, 0x00, 0x40, 0x80, 0x04, 0x44, 0xC0, 0x00, 0x40, 0x80",
+    lru_vs_fifo: "0x00, 0x40, 0x00, 0x80, 0x00, 0xC0, 0x00, 0x40, 0x80, 0x00",
+    spatial_temporal: "0x10, 0x12, 0x14, 0x16, 0x50, 0x52, 0x10, 0x14, 0x90, 0x94, 0x10, 0x50, 0xD0, 0x10"
+  };
+
+  function loadPresetTrace() {
+    const val = document.getElementById('presetTrace').value;
+    if (PRESETS[val]) {
+      document.getElementById('traceInput').value = PRESETS[val];
+      initSimulation();
+    }
+  }
+
+  function parseTrace(text, addrWidth) {
+    const maxVal = addrWidth === 32 ? 0xFFFFFFFF : (1 << addrWidth) - 1;
+    return text
+      .split(/[\s,;]+/)
+      .map(s => s.trim())
+      .filter(Boolean)
+      .map(tok => {
+        const n = tok.toLowerCase().startsWith('0x') ? parseInt(tok, 16) : parseInt(tok, 10);
+        return isNaN(n) ? null : ((n >>> 0) & (maxVal >>> 0)) >>> 0;
+      })
+      .filter(n => n !== null);
+  }
+
+  // --- CORE CACHE ENGINE ---
+  function simulateTrace(config, trace) {
+    const { addrWidth, cacheSize, blockSize, assocInput, policy, seed } = config;
+    const totalLines = Math.floor(cacheSize / blockSize);
+    const ways = assocInput === 'full' ? totalLines : Math.min(parseInt(assocInput, 10), totalLines);
+    const numSets = Math.max(1, Math.floor(totalLines / ways));
+
+    const offsetBits = Math.round(Math.log2(blockSize));
+    const indexBits = numSets > 1 ? Math.round(Math.log2(numSets)) : 0;
+    const tagBits = Math.max(1, addrWidth - offsetBits - indexBits);
+
+    const rng = mulberry32(seed);
+    let fifoCounter = 0;
+
+    // Initialize sets
+    const sets = Array.from({ length: numSets }, () =>
+      Array.from({ length: ways }, () => ({
+        valid: false,
+        tag: 0,
+        lruRank: 0,
+        fifoOrder: 0
+      }))
+    );
+
+    const snapshots = [];
+    let hits = 0, misses = 0, evictions = 0;
+
+    // Save initial empty snapshot at index 0
+    snapshots.push({
+      step: 0,
+      sets: JSON.parse(JSON.stringify(sets)),
+      hits: 0,
+      misses: 0,
+      evictions: 0,
+      event: null
+    });
+
+    trace.forEach((addr, idx) => {
+      const offsetMask = (1 << offsetBits) - 1;
+      const offset = addr & offsetMask;
+      const blockAddr = addr >>> offsetBits;
+      const setIndex = numSets > 1 ? (blockAddr & ((1 << indexBits) - 1)) : 0;
+      const tag = blockAddr >>> indexBits;
+
+      const set = sets[setIndex];
+      let hitWay = -1;
+      for (let w = 0; w < ways; w++) {
+        if (set[w].valid && set[w].tag === tag) {
+          hitWay = w;
+          break;
+        }
+      }
+
+      let isHit = false;
+      let targetWay = -1;
+      let evictedTag = null;
+      let actionDesc = "";
+
+      if (hitWay !== -1) {
+        isHit = true;
+        hits++;
+        targetWay = hitWay;
+        // Update LRU ranks: increment ranks smaller than hitWay's rank, set hitWay to 0
+        const oldRank = set[hitWay].lruRank;
+        for (let w = 0; w < ways; w++) {
+          if (set[w].valid && set[w].lruRank < oldRank) {
+            set[w].lruRank++;
+          }
+        }
+        set[hitWay].lruRank = 0;
+        actionDesc = `Hit in Way ${hitWay}`;
+      } else {
+        misses++;
+        // Look for invalid (empty) way first
+        let emptyWay = -1;
+        for (let w = 0; w < ways; w++) {
+          if (!set[w].valid) {
+            emptyWay = w;
+            break;
+          }
+        }
+
+        if (emptyWay !== -1) {
+          targetWay = emptyWay;
+          actionDesc = `Cold Miss -> Filled Way ${targetWay}`;
+        } else {
+          // Set is full -> select victim according to policy
+          evictions++;
+          if (policy === 'LRU') {
+            let maxRank = -1;
+            for (let w = 0; w < ways; w++) {
+              if (set[w].lruRank > maxRank) {
+                maxRank = set[w].lruRank;
+                targetWay = w;
+              }
+            }
+          } else if (policy === 'FIFO') {
+            let minFifo = Infinity;
+            for (let w = 0; w < ways; w++) {
+              if (set[w].fifoOrder < minFifo) {
+                minFifo = set[w].fifoOrder;
+                targetWay = w;
+              }
+            }
+          } else {
+            // Seeded Random
+            targetWay = Math.floor(rng() * ways);
+          }
+          evictedTag = set[targetWay].tag;
+          actionDesc = `Conflict/Cap Miss -> Evicted Way ${targetWay} (Tag 0x${evictedTag.toString(16).toUpperCase()})`;
+        }
+
+        // Update LRU ranks for existing valid lines
+        for (let w = 0; w < ways; w++) {
+          if (set[w].valid && w !== targetWay) {
+            set[w].lruRank++;
+          }
+        }
+        fifoCounter++;
+        set[targetWay] = {
+          valid: true,
+          tag,
+          lruRank: 0,
+          fifoOrder: fifoCounter
+        };
+      }
+
+      snapshots.push({
+        step: idx + 1,
+        sets: JSON.parse(JSON.stringify(sets)),
+        hits,
+        misses,
+        evictions,
+        event: {
+          step: idx + 1,
+          addr,
+          tag,
+          setIndex,
+          offset,
+          isHit,
+          targetWay,
+          evictedTag,
+          actionDesc
+        }
+      });
+    });
+
+    return {
+      meta: { addrWidth, cacheSize, blockSize, ways, numSets, offsetBits, indexBits, tagBits, policy, seed },
+      snapshots
+    };
+  }
+
+  // --- SIMULATION UI STATE ---
+  let simResult = null;
+  let currentStep = 0;
+  let playTimer = null;
+
+  function getConfigFromUI() {
+    const addrWidth = parseInt(document.getElementById('addrWidth').value, 10);
+    const cacheSize = parseInt(document.getElementById('cacheSize').value, 10);
+    const blockSize = parseInt(document.getElementById('blockSize').value, 10);
+    const assocInput = document.getElementById('associativity').value;
+    const policy = document.getElementById('policy').value;
+    const seed = parseInt(document.getElementById('prngSeed').value, 10) || 42;
+    return { addrWidth, cacheSize, blockSize, assocInput, policy, seed };
+  }
+
+  function initSimulation() {
+    stopPlay();
+    const cfg = getConfigFromUI();
+    const warnEl = document.getElementById('config-warning');
+    warnEl.textContent = "";
+
+    const totalLines = Math.floor(cfg.cacheSize / cfg.blockSize);
+    if (cfg.assocInput !== 'full' && parseInt(cfg.assocInput, 10) > totalLines) {
+      warnEl.textContent = `Note: Selected associativity (${cfg.assocInput}-way) exceeds total cache lines (${totalLines}). Capped to ${totalLines}-way (Fully Associative).`;
+    }
+
+    const trace = parseTrace(document.getElementById('traceInput').value, cfg.addrWidth);
+    if (trace.length === 0) {
+      warnEl.textContent = "Please enter at least one valid memory address (e.g., 0x00, 0x40).";
+      return;
+    }
+
+    simResult = simulateTrace(cfg, trace);
+    currentStep = 0;
+    renderCurrentStep();
+  }
+
+  function toBinPadded(val, bits) {
+    if (bits <= 0) return "—";
+    return (val >>> 0).toString(2).padStart(bits, '0').slice(-bits);
+  }
+
+  function formatHex(val, bits) {
+    const hexChars = Math.max(1, Math.ceil(bits / 4));
+    return "0x" + (val >>> 0).toString(16).toUpperCase().padStart(hexChars, '0');
+  }
+
+  function renderCurrentStep() {
+    if (!simResult) return;
+    const { meta, snapshots } = simResult;
+    const snap = snapshots[currentStep];
+    const totalSteps = snapshots.length - 1;
+
+    document.getElementById('mStep').textContent = `${currentStep} / ${totalSteps}`;
+    document.getElementById('mGeom').textContent = `${meta.numSets} Set${meta.numSets > 1 ? 's' : ''} × ${meta.ways} Way${meta.ways > 1 ? 's' : ''}`;
+    document.getElementById('mHits').textContent = snap.hits;
+    document.getElementById('mMisses').textContent = snap.misses;
+    const totalAcc = snap.hits + snap.misses;
+    const hitPct = totalAcc > 0 ? ((snap.hits / totalAcc) * 100).toFixed(1) : "0.0";
+    document.getElementById('mHitRate').textContent = `${hitPct}%`;
+    document.getElementById('mEvictions').textContent = snap.evictions;
+
+    document.getElementById('btnBack').disabled = currentStep <= 0;
+    document.getElementById('btnStep').disabled = currentStep >= totalSteps;
+
+    // Address breakdown banner
+    const bdEl = document.getElementById('addrBreakdown');
+    if (!snap.event) {
+      bdEl.innerHTML = `<span>Initialized ${meta.cacheSize}B cache (${meta.blockSize}B blocks, ${meta.ways}-way, ${meta.policy}). Address split: <strong>Tag=${meta.tagBits}b</strong>, <strong>Index=${meta.indexBits}b</strong>, <strong>Offset=${meta.offsetBits}b</strong>. Click <strong>Step Forward</strong>.</span>`;
+    } else {
+      const ev = snap.event;
+      const statusBadge = ev.isHit
+        ? `<span class="badge badge-hit">CACHE HIT</span>`
+        : (ev.evictedTag !== null ? `<span class="badge badge-evict">MISS + EVICT</span>` : `<span class="badge badge-miss">COLD MISS</span>`);
+      bdEl.innerHTML = `
+        <span><strong>Step ${ev.step}:</strong> Addr <strong>${formatHex(ev.addr, meta.addrWidth)}</strong></span>
+        <span class="bit-seg seg-tag">Tag (${meta.tagBits}b): ${formatHex(ev.tag, meta.tagBits)} [${toBinPadded(ev.tag, meta.tagBits)}]</span>
+        <span class="bit-seg seg-idx">Set (${meta.indexBits}b): ${ev.setIndex} [${toBinPadded(ev.setIndex, meta.indexBits)}]</span>
+        <span class="bit-seg seg-off">Offset (${meta.offsetBits}b): ${ev.offset} [${toBinPadded(ev.offset, meta.offsetBits)}]</span>
+        ${statusBadge}
+        <span>${ev.actionDesc}</span>
+      `;
+    }
+
+    // Per-set Cache State Table
+    const stateTable = document.getElementById('cacheStateTable');
+    let thead = `<tr><th>Set</th>`;
+    for (let w = 0; w < meta.ways; w++) {
+      thead += `<th>Way ${w}</th>`;
+    }
+    thead += `</tr>`;
+    stateTable.querySelector('thead').innerHTML = thead;
+
+    let tbody = "";
+    snap.sets.forEach((setWays, sIdx) => {
+      const isActiveSet = snap.event && snap.event.setIndex === sIdx;
+      tbody += `<tr class="${isActiveSet ? 'active-set' : ''}"><td><strong>Set ${sIdx}</strong></td>`;
+      setWays.forEach((way, wIdx) => {
+        const isTargetWay = isActiveSet && snap.event.targetWay === wIdx;
+        const cellClass = isTargetWay ? (snap.event.isHit ? 'way-cell way-hit' : 'way-cell way-fill') : 'way-cell';
+        if (!way.valid) {
+          tbody += `<td class="${cellClass}" style="color:#94a3b8;">[V=0] Empty</td>`;
+        } else {
+          tbody += `<td class="${cellClass}">[V=1] <strong>${formatHex(way.tag, meta.tagBits)}</strong> | LRU:${way.lruRank} | FIFO:#${way.fifoOrder}</td>`;
+        }
+      });
+      tbody += `</tr>`;
+    });
+    stateTable.querySelector('tbody').innerHTML = tbody;
+
+    // Access Log Table (up to currentStep)
+    const logBody = document.getElementById('accessLogTable').querySelector('tbody');
+    let logHtml = "";
+    for (let i = 1; i <= currentStep; i++) {
+      const ev = snapshots[i].event;
+      const badge = ev.isHit
+        ? `<span class="badge badge-hit">HIT</span>`
+        : `<span class="badge badge-miss">MISS</span>`;
+      logHtml += `<tr style="${i === currentStep ? 'background:#eff6ff; font-weight:600;' : ''}">
+        <td>${ev.step}</td>
+        <td><code>${formatHex(ev.addr, meta.addrWidth)}</code></td>
+        <td><code>${formatHex(ev.tag, meta.tagBits)}</code></td>
+        <td>Set ${ev.setIndex}</td>
+        <td>${badge}</td>
+        <td>${ev.actionDesc}</td>
+      </tr>`;
+    }
+    logBody.innerHTML = logHtml || `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No memory accesses executed yet.</td></tr>`;
+  }
+
+  function stepForward() {
+    if (!simResult) initSimulation();
+    if (currentStep < simResult.snapshots.length - 1) {
+      currentStep++;
+      renderCurrentStep();
+    } else {
+      stopPlay();
+    }
+  }
+
+  function stepBack() {
+    if (currentStep > 0) {
+      currentStep--;
+      renderCurrentStep();
+    }
+  }
+
+  function runToEnd() {
+    if (!simResult) initSimulation();
+    stopPlay();
+    currentStep = simResult.snapshots.length - 1;
+    renderCurrentStep();
+  }
+
+  function togglePlay() {
+    if (playTimer) {
+      stopPlay();
+    } else {
+      if (!simResult || currentStep >= simResult.snapshots.length - 1) {
+        initSimulation();
+      }
+      document.getElementById('btnPlay').textContent = "Pause";
+      playTimer = setInterval(() => {
+        if (currentStep < simResult.snapshots.length - 1) {
+          stepForward();
+        } else {
+          stopPlay();
+        }
+      }, 650);
+    }
+  }
+
+  function stopPlay() {
+    if (playTimer) {
+      clearInterval(playTimer);
+      playTimer = null;
+    }
+    document.getElementById('btnPlay').textContent = "Auto Play";
+  }
+
+  // --- EXPORT CSV ---
+  function exportLogCSV() {
+    if (!simResult || currentStep === 0) return;
+    const { meta, snapshots } = simResult;
+    let csv = "Step,Address,Tag,SetIndex,Offset,Outcome,Action
+";
+    for (let i = 1; i <= currentStep; i++) {
+      const ev = snapshots[i].event;
+      csv += `${ev.step},${formatHex(ev.addr, meta.addrWidth)},${formatHex(ev.tag, meta.tagBits)},${ev.setIndex},${ev.offset},${ev.isHit ? 'HIT' : 'MISS'},"${ev.actionDesc}"
+`;
+    }
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `cache_trace_${meta.ways}way_${meta.policy}.csv`;
+    a.click();
+  }
+
+  // --- MULTI-CONFIGURATION BENCHMARK & CHART ---
+  function runComparisonSuite() {
+    const baseCfg = getConfigFromUI();
+    const trace = parseTrace(document.getElementById('traceInput').value, baseCfg.addrWidth);
+    if (trace.length === 0) return;
+
+    document.getElementById('compSeedLbl').textContent = baseCfg.seed;
+    const assocs = [
+      { key: '1', label: '1-Way (Direct)' },
+      { key: '2', label: '2-Way' },
+      { key: '4', label: '4-Way' },
+      { key: '8', label: '8-Way' },
+      { key: 'full', label: 'Fully Assoc' }
+    ];
+    const policies = ['LRU', 'FIFO', 'RANDOM'];
+    const results = [];
+
+    const tbody = document.getElementById('comparisonTable').querySelector('tbody');
+    let rowsHtml = "";
+
+    assocs.forEach(a => {
+      policies.forEach(p => {
+        const res = simulateTrace({ ...baseCfg, assocInput: a.key, policy: p }, trace);
+        const last = res.snapshots[res.snapshots.length - 1];
+        const total = last.hits + last.misses;
+        const hitRatio = total > 0 ? (last.hits / total) * 100 : 0;
+        const missRatio = 100 - hitRatio;
+
+        results.push({
+          assocLabel: a.label,
+          policy: p,
+          hitRatio
+        });
+
+        rowsHtml += `<tr>
+          <td><strong>${a.label}</strong></td>
+          <td>${res.meta.numSets} &times; ${res.meta.ways}</td>
+          <td>${p}</td>
+          <td style="color:#15803d; font-weight:700;">${last.hits}</td>
+          <td style="color:#b91c1c;">${last.misses}</td>
+          <td>${last.evictions}</td>
+          <td><strong>${hitRatio.toFixed(1)}%</strong></td>
+          <td>${missRatio.toFixed(1)}%</td>
+        </tr>`;
+      });
+    });
+
+    tbody.innerHTML = rowsHtml;
+    drawComparisonChart(assocs.map(a => a.label), policies, results);
+  }
+
+  function drawComparisonChart(assocLabels, policies, results) {
+    const canvas = document.getElementById('comparisonChart');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const padLeft = 65, padRight = 30, padTop = 45, padBottom = 55;
+    const chartW = W - padLeft - padRight;
+    const chartH = H - padTop - padBottom;
+
+    // Title & Legend
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 14px sans-serif";
+    ctx.fillText("Hit Ratio (%) Across Cache Associativity & Replacement Policy", padLeft, 24);
+
+    const colors = { LRU: "#2563eb", FIFO: "#0d9488", RANDOM: "#d97706" };
+    let legX = W - 260;
+    policies.forEach(p => {
+      ctx.fillStyle = colors[p];
+      ctx.fillRect(legX, 13, 14, 14);
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "12px sans-serif";
+      ctx.fillText(p, legX + 19, 24);
+      legX += 82;
+    });
+
+    // Horizontal gridlines (0% to 100%)
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    ctx.font = "11px sans-serif";
+    ctx.fillStyle = "#475569";
+    for (let pct = 0; pct <= 100; pct += 20) {
+      const y = padTop + chartH - (pct / 100) * chartH;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, y);
+      ctx.lineTo(W - padRight, y);
+      ctx.stroke();
+      ctx.fillText(`${pct}%`, padLeft - 38, y + 4);
+    }
+
+    // Grouped bars
+    const groupWidth = chartW / assocLabels.length;
+    const barWidth = Math.min(32, (groupWidth - 28) / 3);
+
+    assocLabels.forEach((label, gIdx) => {
+      const groupCenter = padLeft + groupWidth * (gIdx + 0.5);
+      policies.forEach((pol, pIdx) => {
+        const item = results.find(r => r.assocLabel === label && r.policy === pol);
+        const val = item ? item.hitRatio : 0;
+        const barH = (val / 100) * chartH;
+        const x = groupCenter - (1.5 * barWidth) + pIdx * barWidth + (pIdx - 1) * 3;
+        const y = padTop + chartH - barH;
+
+        ctx.fillStyle = colors[pol];
+        ctx.fillRect(x, y, barWidth, barH);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${val.toFixed(0)}%`, x + barWidth / 2, y - 4);
+      });
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(label, groupCenter, padTop + chartH + 22);
+    });
+    ctx.textAlign = "left";
+  }
+
+  // --- PRE-TEST & POST-TEST QUIZZES ---
+  const QUIZZES = {
+    pre: [
+      {
+        q: "1. A 64-byte direct-mapped cache has a block size of 8 bytes. How many sets does it contain?",
+        opts: ["4 sets", "8 sets", "16 sets", "64 sets"],
+        ans: 1,
+        exp: "Total lines = 64 / 8 = 8 lines. Since it is direct-mapped (1-way), Sets = 8 / 1 = 8."
+      },
+      {
+        q: "2. Which locality principle justifies fetching an entire multi-byte cache block on a single byte miss?",
+        opts: ["Temporal locality", "Spatial locality", "Sequential consistency", "Write-through coherence"],
+        ans: 1,
+        exp: "Spatial locality states that memory locations near a recently referenced address are likely to be accessed soon."
+      },
+      {
+        q: "3. In a 32-bit byte-addressed system with 16 sets and 16-byte blocks, how many bits are used for the Tag?",
+        opts: ["20 bits", "24 bits", "26 bits", "28 bits"],
+        ans: 1,
+        exp: "Offset = log2(16) = 4 bits; Index = log2(16) = 4 bits; Tag = 32 - (4 + 4) = 24 bits."
+      },
+      {
+        q: "4. Which type of cache miss is completely eliminated by a Fully Associative organization?",
+        opts: ["Compulsory (Cold) misses", "Capacity misses", "Conflict misses", "Coherence misses"],
+        ans: 2,
+        exp: "Because any block can occupy any cache line, blocks never collide on a fixed set index (zero conflict misses)."
+      },
+      {
+        q: "5. What happens to the Set Index field in a Fully Associative cache?",
+        opts: ["It equals the block offset width", "It has 0 bits (only 1 set exists)", "It equals the tag width", "It uses all upper address bits"],
+        ans: 1,
+        exp: "A fully associative cache consists of a single set (S = 1), so log2(1) = 0 index bits are needed."
+      }
+    ],
+    post: [
+      {
+        q: "1. A 2-way set-associative cache (initially empty) receives block tags A, B, A, C mapping to Set 0. Which tag is evicted under LRU vs. FIFO?",
+        opts: ["LRU evicts B; FIFO evicts A", "LRU evicts A; FIFO evicts B", "Both evict B", "Both evict A"],
+        ans: 0,
+        exp: "After (A, B, A), A was just accessed so B is LRU (evicted by LRU). Under FIFO, A was loaded first, so FIFO evicts A."
+      },
+      {
+        q: "2. Doubling associativity from 2-way to 4-way while keeping total cache size and block size constant:",
+        opts: ["Doubles the number of sets and reduces tag bits by 1", "Halves the number of sets and increases tag bits by 1", "Leaves set index bits unchanged", "Doubles the block offset bits"],
+        ans: 1,
+        exp: "Halving S removes 1 Set Index bit, which shifts into the Tag field (+1 tag bit)."
+      },
+      {
+        q: "3. Why does our simulator use a seeded PRNG (e.g., Mulberry32 with seed=42) for Random replacement?",
+        opts: ["To guarantee zero conflict misses", "To ensure deterministic, repeatable traces for verification and peer comparison", "To approximate optimal Belady replacement", "To avoid checking valid bits"],
+        ans: 1,
+        exp: "A fixed seed guarantees identical pseudo-random victim choices across runs so results can be verified by hand."
+      },
+      {
+        q: "4. Consider a 128-byte, 4-way set-associative cache with 16-byte blocks. How many tag comparators are active per memory lookup?",
+        opts: ["1 comparator", "2 comparators", "4 comparators", "8 comparators"],
+        ans: 2,
+        exp: "Each set holds 4 ways, requiring 4 parallel tag comparators to check all ways in the indexed set simultaneously."
+      },
+      {
+        q: "5. If a trace exhibits strict cyclic thrashing across 3 blocks that map to the same set in a 2-way cache (A, B, C, A, B, C...), what is the LRU hit ratio?",
+        opts: ["0%", "33.3%", "50%", "66.7%"],
+        ans: 0,
+        exp: "Every access misses and evicts the oldest of the two resident blocks, yielding 0% hits (classic LRU thrashing anomaly)."
+      }
+    ]
+  };
+
+  function renderQuizzes() {
+    ['pre', 'post'].forEach(type => {
+      const container = document.getElementById(`${type}test-container`);
+      container.innerHTML = QUIZZES[type].map((item, qIdx) => `
+        <div class="quiz-q" id="${type}-q-${qIdx}">
+          <p class="q-title">${item.q}</p>
+          ${item.opts.map((opt, oIdx) => `
+            <label class="quiz-opt">
+              <input type="radio" name="${type}-q-${qIdx}" value="${oIdx}" /> ${opt}
+            </label>
+          `).join('')}
+          <div class="quiz-feedback" id="${type}-fb-${qIdx}"></div>
+        </div>
+      `).join('');
+    });
+  }
+
+  function gradeQuiz(type) {
+    let score = 0;
+    QUIZZES[type].forEach((item, qIdx) => {
+      const selected = document.querySelector(`input[name="${type}-q-${qIdx}"]:checked`);
+      const fb = document.getElementById(`${type}-fb-${qIdx}`);
+      fb.style.display = "block";
+      if (selected && parseInt(selected.value, 10) === item.ans) {
+        score++;
+        fb.style.color = "#15803d";
+        fb.textContent = `✓ Correct! ${item.exp}`;
+      } else {
+        fb.style.color = "#b91c1c";
+        fb.textContent = `✗ Incorrect. Correct answer: "${item.opts[item.ans]}". ${item.exp}`;
+      }
+    });
+    document.getElementById(`${type}test-score`).textContent = `Score: ${score} / ${QUIZZES[type].length}`;
+  }
+
+  function resetQuiz(type) {
+    QUIZZES[type].forEach((_, qIdx) => {
+      document.querySelectorAll(`input[name="${type}-q-${qIdx}"]`).forEach(r => r.checked = false);
+      const fb = document.getElementById(`${type}-fb-${qIdx}`);
+      fb.style.display = "none";
+    });
+    document.getElementById(`${type}test-score`).textContent = "";
+  }
+
+  // Initialize on load
+  renderQuizzes();
+  initSimulation();
+</script>
+</body>
+</html>
