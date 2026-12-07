@@ -154,6 +154,7 @@
       flex-wrap: wrap;
       gap: 0.5rem;
       margin-top: 0.75rem;
+      align-items: center;
     }
     button.btn {
       padding: 0.52rem 0.95rem;
@@ -173,6 +174,32 @@
     .btn-warning { background: #d97706; color: #fff; }
     .btn-warning:hover { background: #b45309; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .diff-banner {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-left: 5px solid #2563eb;
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .diff-pill {
+      display: inline-block;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+    .diff-up { background: #dcfce7; color: #166534; }
+    .diff-down { background: #fee2e2; color: #991b1b; }
+    .diff-same { background: #e2e8f0; color: #334155; }
 
     .metrics-bar {
       display: grid;
@@ -252,6 +279,10 @@
       background: #eff6ff;
       outline: 2px solid var(--primary-light);
     }
+    tr.active-config-row {
+      background: #dbeafe !important;
+      outline: 2px solid #2563eb;
+    }
     .way-cell {
       font-family: "Courier New", Courier, monospace;
       font-size: 0.82rem;
@@ -305,11 +336,11 @@
 </header>
 
 <nav class="tabs">
-  <button class="tab-btn active" data-tab="theory">1. Aim &amp; Theory</button>
-  <button class="tab-btn" data-tab="procedure">2. Procedure</button>
-  <button class="tab-btn" data-tab="pretest">3. Pre-Test (5 Qs)</button>
-  <button class="tab-btn" data-tab="simulation">4. Simulation Lab</button>
-  <button class="tab-btn" data-tab="posttest">5. Post-Test (5 Qs)</button>
+  <button type="button" class="tab-btn active" data-tab="theory">1. Aim &amp; Theory</button>
+  <button type="button" class="tab-btn" data-tab="procedure">2. Procedure</button>
+  <button type="button" class="tab-btn" data-tab="pretest">3. Pre-Test (5 Qs)</button>
+  <button type="button" class="tab-btn" data-tab="simulation">4. Simulation Lab</button>
+  <button type="button" class="tab-btn" data-tab="posttest">5. Post-Test (5 Qs)</button>
 </nav>
 
 <main>
@@ -325,16 +356,15 @@
       <p>A CPU cache bridges the latency gap between fast processor registers and slower main memory by exploiting <strong>temporal locality</strong> (recently accessed blocks are likely to be accessed again soon) and <strong>spatial locality</strong> (addresses near a recently accessed address are likely to be referenced soon).</p>
 
       <h3>1. Cache Geometry &amp; Address Partitioning</h3>
-      <p>Given total cache capacity $C$ bytes, block (line) size $B$ bytes, and associativity $E$ (number of ways per set):</p>
+      <p>Given total cache capacity <strong>C</strong> bytes, block (line) size <strong>B</strong> bytes, and associativity <strong>E</strong> (number of ways per set):</p>
       <div class="formula-box">
         Total Cache Lines (N) = C / B<br/>
         Number of Sets (S)    = N / E = C / (B &times; E)<br/>
-        Block Offset Bits (b) = log2(B)<br/>
-        Set Index Bits (s)    = log2(S)<br/>
+        Block Offset Bits (b) = log<sub>2</sub>(B)<br/>
+        Set Index Bits (s)    = log<sub>2</sub>(S)<br/>
         Tag Bits (t)          = Address Width (W) - (s + b)
       </div>
 
-      <!-- Clean SVG schematic of address decomposition -->
       <svg viewBox="0 0 760 110" width="100%" height="110" style="max-width:760px; display:block; margin:0.75rem 0; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
         <rect x="20" y="25" width="360" height="44" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" rx="4"/>
         <text x="200" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">Tag (t bits)</text>
@@ -349,9 +379,9 @@
 
       <h3>2. Mapping Organizations</h3>
       <ul>
-        <li><strong>Direct-Mapped ($E = 1$):</strong> Each memory block maps to exactly one set ($S = N$). Simple hardware (1 tag comparator), zero replacement choice, but high conflict misses when two active blocks share a set index.</li>
-        <li><strong>$E$-Way Set-Associative ($E \in \{2, 4, 8\}$):</strong> Each memory block maps to a unique set $i = (	ext{Block Address}) mod S$, and can reside in any of the $E$ ways within set $i$.</li>
-        <li><strong>Fully Associative ($E = N, S = 1$):</strong> Every memory block can be placed in any cache line ($s = 0$ index bits). Eliminates conflict misses completely, requiring $N$ parallel tag comparators.</li>
+        <li><strong>Direct-Mapped (E = 1):</strong> Each memory block maps to exactly one set (S = N). Simple hardware (1 tag comparator), zero replacement choice, but high conflict misses when two active blocks share a set index.</li>
+        <li><strong>E-Way Set-Associative (E &isin; {2, 4, 8}):</strong> Each memory block maps to a unique set <code>i = (Block Address) mod S</code>, and can reside in any of the E ways within set <code>i</code>.</li>
+        <li><strong>Fully Associative (E = N, S = 1):</strong> Every memory block can be placed in any cache line (<code>s = 0</code> index bits). Eliminates conflict misses completely, requiring N parallel tag comparators.</li>
       </ul>
 
       <h3>3. Block Replacement Policies (when a target set is full)</h3>
@@ -369,18 +399,10 @@
       <h2>Step-by-Step Laboratory Procedure</h2>
       <ol>
         <li>Open the <strong>4. Simulation Lab</strong> tab.</li>
-        <li>Configure the architectural parameters: <strong>Address Width</strong> (e.g., 16-bit or 32-bit), <strong>Cache Size</strong> (bytes), <strong>Block Size</strong> (bytes), <strong>Associativity</strong> (1-way, 2-way, 4-way, 8-way, or Fully Associative), <strong>Replacement Policy</strong> (LRU, FIFO, or Seeded Random), and <strong>PRNG Seed</strong>.</li>
-        <li>Select one of the built-in benchmark traces (e.g., <em>Conflict Thrashing Trace</em>, <em>Temporal Locality Loop</em>, or <em>Verification Hand-Calc Trace</em>) or enter your own hex/decimal byte address sequence.</li>
-        <li>Click <strong>Initialize / Reset Trace</strong> to compute the address bit partitioning ($t$, $s$, $b$) and clear all valid bits.</li>
-        <li>Use <strong>Step Forward &rarr;</strong> and <strong>&larr; Step Back</strong> (or <strong>Auto Play</strong>) to execute memory accesses one reference at a time. Observe:
-          <ul>
-            <li>Binary &amp; hexadecimal decomposition into <code>Tag</code>, <code>Set Index</code>, and <code>Block Offset</code>.</li>
-            <li>Target set lookup across all $E$ ways, Hit/Miss outcome, and victim eviction selection.</li>
-            <li>Live updates to Valid bits, Tags, LRU Recency Ranks, and FIFO Load Order inside the <strong>Per-Set Cache State Table</strong>.</li>
-          </ul>
-        </li>
-        <li>Click <strong>Run All Configurations &amp; Compare</strong> to benchmark the exact same trace across all 5 associativities &times; 3 replacement policies (15 configurations) simultaneously, inspecting the comparative table and grouped bar chart.</li>
-        <li>Complete the <strong>5. Post-Test</strong> quiz to verify conceptual mastery.</li>
+        <li>Adjust any architectural parameter (<strong>Address Width</strong>, <strong>Cache Size</strong>, <strong>Block Size</strong>, <strong>Associativity</strong>, <strong>Replacement Policy</strong>, or <strong>Random Seed</strong>). The simulator and comparison chart auto-update immediately and display a <strong>Change Comparison Banner</strong> showing the exact delta from your previous configuration.</li>
+        <li>Use <strong>Step Forward &rarr;</strong> and <strong>&larr; Step Back</strong> (or <strong>Auto Play</strong>) to inspect individual memory accesses step by step, or click <strong>Run All Steps</strong> to jump to the end of the trace.</li>
+        <li>Inspect the highlighted row in the <strong>Multi-Configuration Comparison</strong> table and grouped bar chart at the bottom to compare all 15 combinations on the same trace.</li>
+        <li>Complete the <strong>3. Pre-Test</strong> and <strong>5. Post-Test</strong> self-check quizzes.</li>
       </ol>
     </div>
   </section>
@@ -392,8 +414,8 @@
       <p style="margin-bottom:1rem; color:var(--muted);">Answer all 5 questions before running the simulator to test your baseline understanding.</p>
       <div id="pretest-container"></div>
       <div class="btn-row">
-        <button class="btn btn-primary" onclick="gradeQuiz('pre')">Submit Pre-Test</button>
-        <button class="btn btn-secondary" onclick="resetQuiz('pre')">Reset Answers</button>
+        <button type="button" class="btn btn-primary" onclick="gradeQuiz('pre')">Submit Pre-Test</button>
+        <button type="button" class="btn btn-secondary" onclick="resetQuiz('pre')">Reset Answers</button>
       </div>
       <div id="pretest-score" style="margin-top:0.85rem; font-weight:700;"></div>
     </div>
@@ -402,11 +424,11 @@
   <!-- TAB 4: SIMULATION LAB -->
   <section id="simulation" class="tab-panel">
     <div class="card">
-      <h2>Cache Configuration &amp; Address Trace</h2>
+      <h2>Cache Configuration &amp; Address Trace (Live Auto-Update)</h2>
       <div class="controls-grid">
         <div>
           <label for="addrWidth">Address Width (bits)</label>
-          <select id="addrWidth">
+          <select id="addrWidth" class="live-ctrl">
             <option value="8">8-bit (256 B space)</option>
             <option value="16" selected>16-bit (64 KB space)</option>
             <option value="32">32-bit (4 GB space)</option>
@@ -414,7 +436,7 @@
         </div>
         <div>
           <label for="cacheSize">Total Cache Size (Bytes)</label>
-          <select id="cacheSize">
+          <select id="cacheSize" class="live-ctrl">
             <option value="32">32 Bytes</option>
             <option value="64" selected>64 Bytes</option>
             <option value="128">128 Bytes</option>
@@ -424,7 +446,7 @@
         </div>
         <div>
           <label for="blockSize">Block / Line Size (Bytes)</label>
-          <select id="blockSize">
+          <select id="blockSize" class="live-ctrl">
             <option value="4">4 Bytes</option>
             <option value="8" selected>8 Bytes</option>
             <option value="16">16 Bytes</option>
@@ -433,7 +455,7 @@
         </div>
         <div>
           <label for="associativity">Associativity</label>
-          <select id="associativity">
+          <select id="associativity" class="live-ctrl">
             <option value="1">1-Way (Direct-Mapped)</option>
             <option value="2" selected>2-Way Set-Associative</option>
             <option value="4">4-Way Set-Associative</option>
@@ -443,7 +465,7 @@
         </div>
         <div>
           <label for="policy">Replacement Policy</label>
-          <select id="policy">
+          <select id="policy" class="live-ctrl">
             <option value="LRU" selected>LRU (Least Recently Used)</option>
             <option value="FIFO">FIFO (First-In, First-Out)</option>
             <option value="RANDOM">Seeded Random</option>
@@ -451,7 +473,7 @@
         </div>
         <div>
           <label for="prngSeed">Random Seed (Integer)</label>
-          <input type="number" id="prngSeed" value="42" min="1" max="999999" />
+          <input type="number" id="prngSeed" class="live-ctrl" value="42" min="1" max="999999" />
         </div>
       </div>
 
@@ -467,19 +489,26 @@
         </div>
         <div>
           <label for="traceInput">Memory Byte Addresses (Hex 0x.. or Decimal, comma/space separated)</label>
-          <textarea id="traceInput" rows="2">0x00, 0x40, 0x80, 0x00, 0x40, 0x80, 0x04, 0x44, 0xC0, 0x00, 0x40, 0x80</textarea>
+          <textarea id="traceInput" class="live-ctrl" rows="2">0x00, 0x40, 0x80, 0x00, 0x40, 0x80, 0x04, 0x44, 0xC0, 0x00, 0x40, 0x80</textarea>
         </div>
       </div>
 
       <div class="btn-row">
-        <button class="btn btn-primary" onclick="initSimulation()">Initialize / Reset Trace</button>
-        <button class="btn btn-secondary" id="btnBack" onclick="stepBack()" disabled>&larr; Step Back</button>
-        <button class="btn btn-primary" id="btnStep" onclick="stepForward()">Step Forward &rarr;</button>
-        <button class="btn btn-accent" id="btnPlay" onclick="togglePlay()">Auto Play</button>
-        <button class="btn btn-secondary" onclick="runToEnd()">Run All Steps</button>
-        <button class="btn btn-warning" onclick="runComparisonSuite()">Run All Configurations &amp; Compare</button>
+        <button type="button" class="btn btn-secondary" onclick="resetToStepZero()">Reset to Step 0</button>
+        <button type="button" class="btn btn-secondary" id="btnBack" onclick="stepBack()">&larr; Step Back</button>
+        <button type="button" class="btn btn-primary" id="btnStep" onclick="stepForward()">Step Forward &rarr;</button>
+        <button type="button" class="btn btn-accent" id="btnPlay" onclick="togglePlay()">Auto Play</button>
+        <button type="button" class="btn btn-primary" onclick="runToEnd()">Run All Steps</button>
+        <label style="display:inline-flex; align-items:center; gap:0.35rem; margin-left:0.5rem; cursor:pointer; font-size:0.84rem; color:#0f172a;">
+          <input type="checkbox" id="autoJumpEnd" checked style="width:auto;" /> Show full trace result immediately on parameter change
+        </label>
       </div>
       <div id="config-warning" style="color:#b91c1c; font-size:0.85rem; font-weight:600; margin-top:0.5rem;"></div>
+    </div>
+
+    <!-- LIVE CHANGE DIFF BANNER -->
+    <div class="diff-banner" id="diffBanner">
+      <span><strong>Active Configuration:</strong> 2-Way Set-Associative, LRU, 64B Cache / 8B Block. Change any setting above to see an instant before/after comparison.</span>
     </div>
 
     <!-- LIVE METRICS & ADDRESS BREAKDOWN -->
@@ -495,14 +524,14 @@
       </div>
 
       <div class="addr-breakdown" id="addrBreakdown">
-        <span>Click <strong>Step Forward</strong> to inspect binary &amp; hex Tag / Set Index / Offset fields.</span>
+        <span>Use <strong>Step Forward</strong> or <strong>Step Back</strong> to inspect each address breakdown.</span>
       </div>
 
       <div class="grid-2">
         <div>
           <h3>Per-Set Cache State (Live Ways)</h3>
           <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.4rem;">
-            Highlighted row = active set. Cell format: <code>[V=1] Tag | LRU:r | FIFO:#</code> (LRU rank 0 = Most Recently Used; highest rank = victim).
+            Highlighted row = active set. Cell format: <code>[V=1] Tag | LRU:r | FIFO:#</code> (LRU rank 0 = Most Recently Used).
           </p>
           <div class="table-scroll">
             <table id="cacheStateTable">
@@ -515,7 +544,7 @@
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <h3>Step-by-Step Access Log</h3>
-            <button class="btn btn-secondary" style="padding:0.25rem 0.6rem; font-size:0.78rem;" onclick="exportLogCSV()">Export CSV</button>
+            <button type="button" class="btn btn-secondary" style="padding:0.25rem 0.6rem; font-size:0.78rem;" onclick="exportLogCSV()">Export CSV</button>
           </div>
           <div class="table-scroll" style="margin-top:0.45rem;">
             <table id="accessLogTable">
@@ -538,9 +567,9 @@
 
     <!-- MULTI-CONFIG COMPARISON -->
     <div class="card" id="comparisonCard">
-      <h2>Multi-Configuration Comparison (15 Combinations on Current Trace)</h2>
+      <h2>Live Multi-Configuration Comparison (All 15 Combinations)</h2>
       <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.8rem;">
-        Compares <strong>1-Way, 2-Way, 4-Way, 8-Way, and Fully Associative</strong> organizations across <strong>LRU, FIFO, and Seeded Random (Seed = <span id="compSeedLbl">42</span>)</strong> for the exact same cache size, block size, and trace.
+        Automatically updated whenever you change cache size, block size, seed, or trace. Your currently selected configuration is <strong>highlighted in blue</strong>.
       </p>
 
       <canvas id="comparisonChart" width="900" height="340"></canvas>
@@ -559,9 +588,7 @@
               <th>Miss Rate (%)</th>
             </tr>
           </thead>
-          <tbody>
-            <tr><td colspan="8" style="text-align:center; color:var(--muted);">Click "Run All Configurations &amp; Compare" above to generate benchmark table &amp; chart.</td></tr>
-          </tbody>
+          <tbody></tbody>
         </table>
       </div>
     </div>
@@ -574,8 +601,8 @@
       <p style="margin-bottom:1rem; color:var(--muted);">Verify your understanding of set-associative mapping, address bit splits, and replacement behavior.</p>
       <div id="posttest-container"></div>
       <div class="btn-row">
-        <button class="btn btn-primary" onclick="gradeQuiz('post')">Submit Post-Test</button>
-        <button class="btn btn-secondary" onclick="resetQuiz('post')">Reset Answers</button>
+        <button type="button" class="btn btn-primary" onclick="gradeQuiz('post')">Submit Post-Test</button>
+        <button type="button" class="btn btn-secondary" onclick="resetQuiz('post')">Reset Answers</button>
       </div>
       <div id="posttest-score" style="margin-top:0.85rem; font-weight:700;"></div>
     </div>
@@ -616,7 +643,7 @@
     const val = document.getElementById('presetTrace').value;
     if (PRESETS[val]) {
       document.getElementById('traceInput').value = PRESETS[val];
-      initSimulation();
+      onConfigChanged("Preset Trace");
     }
   }
 
@@ -647,7 +674,6 @@
     const rng = mulberry32(seed);
     let fifoCounter = 0;
 
-    // Initialize sets
     const sets = Array.from({ length: numSets }, () =>
       Array.from({ length: ways }, () => ({
         valid: false,
@@ -660,7 +686,6 @@
     const snapshots = [];
     let hits = 0, misses = 0, evictions = 0;
 
-    // Save initial empty snapshot at index 0
     snapshots.push({
       step: 0,
       sets: JSON.parse(JSON.stringify(sets)),
@@ -695,7 +720,6 @@
         isHit = true;
         hits++;
         targetWay = hitWay;
-        // Update LRU ranks: increment ranks smaller than hitWay's rank, set hitWay to 0
         const oldRank = set[hitWay].lruRank;
         for (let w = 0; w < ways; w++) {
           if (set[w].valid && set[w].lruRank < oldRank) {
@@ -706,7 +730,6 @@
         actionDesc = `Hit in Way ${hitWay}`;
       } else {
         misses++;
-        // Look for invalid (empty) way first
         let emptyWay = -1;
         for (let w = 0; w < ways; w++) {
           if (!set[w].valid) {
@@ -719,7 +742,6 @@
           targetWay = emptyWay;
           actionDesc = `Cold Miss -> Filled Way ${targetWay}`;
         } else {
-          // Set is full -> select victim according to policy
           evictions++;
           if (policy === 'LRU') {
             let maxRank = -1;
@@ -738,14 +760,12 @@
               }
             }
           } else {
-            // Seeded Random
             targetWay = Math.floor(rng() * ways);
           }
           evictedTag = set[targetWay].tag;
           actionDesc = `Conflict/Cap Miss -> Evicted Way ${targetWay} (Tag 0x${evictedTag.toString(16).toUpperCase()})`;
         }
 
-        // Update LRU ranks for existing valid lines
         for (let w = 0; w < ways; w++) {
           if (set[w].valid && w !== targetWay) {
             set[w].lruRank++;
@@ -781,13 +801,14 @@
     });
 
     return {
-      meta: { addrWidth, cacheSize, blockSize, ways, numSets, offsetBits, indexBits, tagBits, policy, seed },
+      meta: { addrWidth, cacheSize, blockSize, assocInput, ways, numSets, offsetBits, indexBits, tagBits, policy, seed },
       snapshots
     };
   }
 
-  // --- SIMULATION UI STATE ---
+  // --- SIMULATION UI & DIFF TRACKING ---
   let simResult = null;
+  let prevSummary = null;
   let currentStep = 0;
   let playTimer = null;
 
@@ -801,7 +822,23 @@
     return { addrWidth, cacheSize, blockSize, assocInput, policy, seed };
   }
 
-  function initSimulation() {
+  function summarizeResult(res) {
+    const last = res.snapshots[res.snapshots.length - 1];
+    const total = last.hits + last.misses;
+    const hitPct = total > 0 ? (last.hits / total) * 100 : 0;
+    const assocName = res.meta.assocInput === 'full' ? 'Fully Assoc' : `${res.meta.ways}-Way`;
+    return {
+      label: `${assocName} | ${res.meta.policy} | ${res.meta.cacheSize}B/${res.meta.blockSize}B`,
+      geom: `${res.meta.numSets} Sets × ${res.meta.ways} Ways`,
+      bits: `Tag=${res.meta.tagBits}b, Idx=${res.meta.indexBits}b, Off=${res.meta.offsetBits}b`,
+      hits: last.hits,
+      misses: last.misses,
+      evictions: last.evictions,
+      hitPct
+    };
+  }
+
+  function onConfigChanged(changedFieldLabel) {
     stopPlay();
     const cfg = getConfigFromUI();
     const warnEl = document.getElementById('config-warning');
@@ -818,7 +855,45 @@
       return;
     }
 
-    simResult = simulateTrace(cfg, trace);
+    const newRes = simulateTrace(cfg, trace);
+    const newSum = summarizeResult(newRes);
+
+    // Update Diff Banner
+    const diffEl = document.getElementById('diffBanner');
+    if (prevSummary && changedFieldLabel) {
+      const deltaPct = newSum.hitPct - prevSummary.hitPct;
+      const sign = deltaPct > 0 ? "+" : "";
+      const pillClass = deltaPct > 0.05 ? "diff-up" : (deltaPct < -0.05 ? "diff-down" : "diff-same");
+      diffEl.innerHTML = `
+        <div>
+          <strong>Change Detected (${changedFieldLabel}):</strong>
+          <span>${prevSummary.label}</span> &rarr; <strong>${newSum.label}</strong>
+          <span style="margin-left:0.5rem; color:#475569;">(${newSum.geom} | ${newSum.bits})</span>
+        </div>
+        <div>
+          Hit Ratio: <strong>${prevSummary.hitPct.toFixed(1)}%</strong> &rarr; <strong>${newSum.hitPct.toFixed(1)}%</strong>
+          <span class="diff-pill ${pillClass}">${sign}${deltaPct.toFixed(1)}%</span>
+          <span style="margin-left:0.4rem;">(Hits: ${prevSummary.hits} &rarr; ${newSum.hits}, Evictions: ${prevSummary.evictions} &rarr; ${newSum.evictions})</span>
+        </div>
+      `;
+    } else {
+      diffEl.innerHTML = `
+        <div><strong>Active Configuration:</strong> ${newSum.label} (${newSum.geom} | ${newSum.bits})</div>
+        <div><strong>Full Trace Hit Ratio:</strong> ${newSum.hitPct.toFixed(1)}% (${newSum.hits} Hits, ${newSum.misses} Misses, ${newSum.evictions} Evictions)</div>
+      `;
+    }
+
+    prevSummary = newSum;
+    simResult = newRes;
+    const autoJump = document.getElementById('autoJumpEnd').checked;
+    currentStep = autoJump ? simResult.snapshots.length - 1 : 0;
+
+    renderCurrentStep();
+    runComparisonSuite();
+  }
+
+  function resetToStepZero() {
+    stopPlay();
     currentStep = 0;
     renderCurrentStep();
   }
@@ -851,10 +926,9 @@
     document.getElementById('btnBack').disabled = currentStep <= 0;
     document.getElementById('btnStep').disabled = currentStep >= totalSteps;
 
-    // Address breakdown banner
     const bdEl = document.getElementById('addrBreakdown');
     if (!snap.event) {
-      bdEl.innerHTML = `<span>Initialized ${meta.cacheSize}B cache (${meta.blockSize}B blocks, ${meta.ways}-way, ${meta.policy}). Address split: <strong>Tag=${meta.tagBits}b</strong>, <strong>Index=${meta.indexBits}b</strong>, <strong>Offset=${meta.offsetBits}b</strong>. Click <strong>Step Forward</strong>.</span>`;
+      bdEl.innerHTML = `<span>At Step 0 (${meta.cacheSize}B cache, ${meta.blockSize}B blocks, ${meta.ways}-way, ${meta.policy}). Split: <strong>Tag=${meta.tagBits}b</strong>, <strong>Index=${meta.indexBits}b</strong>, <strong>Offset=${meta.offsetBits}b</strong>. Click <strong>Step Forward</strong>.</span>`;
     } else {
       const ev = snap.event;
       const statusBadge = ev.isHit
@@ -870,7 +944,6 @@
       `;
     }
 
-    // Per-set Cache State Table
     const stateTable = document.getElementById('cacheStateTable');
     let thead = `<tr><th>Set</th>`;
     for (let w = 0; w < meta.ways; w++) {
@@ -896,7 +969,6 @@
     });
     stateTable.querySelector('tbody').innerHTML = tbody;
 
-    // Access Log Table (up to currentStep)
     const logBody = document.getElementById('accessLogTable').querySelector('tbody');
     let logHtml = "";
     for (let i = 1; i <= currentStep; i++) {
@@ -913,11 +985,11 @@
         <td>${ev.actionDesc}</td>
       </tr>`;
     }
-    logBody.innerHTML = logHtml || `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No memory accesses executed yet.</td></tr>`;
+    logBody.innerHTML = logHtml || `<tr><td colspan="6" style="text-align:center; color:var(--muted);">At Step 0. Click Step Forward or Run All Steps.</td></tr>`;
   }
 
   function stepForward() {
-    if (!simResult) initSimulation();
+    if (!simResult) onConfigChanged(null);
     if (currentStep < simResult.snapshots.length - 1) {
       currentStep++;
       renderCurrentStep();
@@ -934,7 +1006,7 @@
   }
 
   function runToEnd() {
-    if (!simResult) initSimulation();
+    if (!simResult) onConfigChanged(null);
     stopPlay();
     currentStep = simResult.snapshots.length - 1;
     renderCurrentStep();
@@ -945,7 +1017,8 @@
       stopPlay();
     } else {
       if (!simResult || currentStep >= simResult.snapshots.length - 1) {
-        initSimulation();
+        currentStep = 0;
+        renderCurrentStep();
       }
       document.getElementById('btnPlay').textContent = "Pause";
       playTimer = setInterval(() => {
@@ -966,18 +1039,15 @@
     document.getElementById('btnPlay').textContent = "Auto Play";
   }
 
-  // --- EXPORT CSV ---
   function exportLogCSV() {
     if (!simResult || currentStep === 0) return;
     const { meta, snapshots } = simResult;
-    let csv = "Step,Address,Tag,SetIndex,Offset,Outcome,Action
-";
+    const rows = ["Step,Address,Tag,SetIndex,Offset,Outcome,Action"];
     for (let i = 1; i <= currentStep; i++) {
       const ev = snapshots[i].event;
-      csv += `${ev.step},${formatHex(ev.addr, meta.addrWidth)},${formatHex(ev.tag, meta.tagBits)},${ev.setIndex},${ev.offset},${ev.isHit ? 'HIT' : 'MISS'},"${ev.actionDesc}"
-`;
+      rows.push(`${ev.step},${formatHex(ev.addr, meta.addrWidth)},${formatHex(ev.tag, meta.tagBits)},${ev.setIndex},${ev.offset},${ev.isHit ? 'HIT' : 'MISS'},"${ev.actionDesc}"`);
     }
-    const blob = new Blob([csv], { type: 'text/csv' });
+    const blob = new Blob([rows.join("\n")], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `cache_trace_${meta.ways}way_${meta.policy}.csv`;
@@ -1011,6 +1081,7 @@
         const total = last.hits + last.misses;
         const hitRatio = total > 0 ? (last.hits / total) * 100 : 0;
         const missRatio = 100 - hitRatio;
+        const isCurrent = (a.key === baseCfg.assocInput && p === baseCfg.policy);
 
         results.push({
           assocLabel: a.label,
@@ -1018,8 +1089,8 @@
           hitRatio
         });
 
-        rowsHtml += `<tr>
-          <td><strong>${a.label}</strong></td>
+        rowsHtml += `<tr class="${isCurrent ? 'active-config-row' : ''}">
+          <td><strong>${a.label}</strong> ${isCurrent ? '<span class="badge badge-hit">ACTIVE</span>' : ''}</td>
           <td>${res.meta.numSets} &times; ${res.meta.ways}</td>
           <td>${p}</td>
           <td style="color:#15803d; font-weight:700;">${last.hits}</td>
@@ -1046,7 +1117,6 @@
     const chartW = W - padLeft - padRight;
     const chartH = H - padTop - padBottom;
 
-    // Title & Legend
     ctx.fillStyle = "#0f172a";
     ctx.font = "bold 14px sans-serif";
     ctx.fillText("Hit Ratio (%) Across Cache Associativity & Replacement Policy", padLeft, 24);
@@ -1062,7 +1132,6 @@
       legX += 82;
     });
 
-    // Horizontal gridlines (0% to 100%)
     ctx.strokeStyle = "#e2e8f0";
     ctx.lineWidth = 1;
     ctx.font = "11px sans-serif";
@@ -1076,7 +1145,6 @@
       ctx.fillText(`${pct}%`, padLeft - 38, y + 4);
     }
 
-    // Grouped bars
     const groupWidth = chartW / assocLabels.length;
     const barWidth = Math.min(32, (groupWidth - 28) / 3);
 
@@ -1218,9 +1286,25 @@
     document.getElementById(`${type}test-score`).textContent = "";
   }
 
+  // Attach live listeners to all controls
+  const FIELD_LABELS = {
+    addrWidth: "Address Width",
+    cacheSize: "Cache Size",
+    blockSize: "Block Size",
+    associativity: "Associativity",
+    policy: "Replacement Policy",
+    prngSeed: "Random Seed",
+    traceInput: "Address Trace"
+  };
+
+  document.querySelectorAll('.live-ctrl').forEach(el => {
+    const evtName = (el.tagName === 'TEXTAREA' || el.type === 'number') ? 'input' : 'change';
+    el.addEventListener(evtName, () => onConfigChanged(FIELD_LABELS[el.id] || el.id));
+  });
+
   // Initialize on load
   renderQuizzes();
-  initSimulation();
+  onConfigChanged(null);
 </script>
 </body>
 </html>
