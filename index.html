@@ -38,7 +38,7 @@
       font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #93c5fd;
+      color: #6ee7b7;
       font-weight: 600;
     }
     header h1 {
@@ -48,42 +48,97 @@
     }
     header p {
       font-size: 0.9rem;
-      color: #cbd5e1;
+      color: #d1fae5;
       margin-top: 0.25rem;
     }
-    nav.tabs {
+
+    /* VERTICAL LEFT SIDEBAR + MAIN CONTENT SHELL */
+    .workspace {
       display: flex;
-      background: #e2e8f0;
-      border-bottom: 1px solid var(--border);
-      padding: 0 1.5rem;
-      overflow-x: auto;
+      align-items: flex-start;
+      max-width: 1480px;
+      margin: 0 auto;
+      min-height: calc(100vh - 110px);
     }
-    nav.tabs button {
+    nav.sidebar {
+      width: 245px;
+      flex-shrink: 0;
+      background: #ecfdf5;
+      border-right: 1px solid var(--border);
+      padding: 1.25rem 0.75rem;
+      position: sticky;
+      top: 0;
+      min-height: calc(100vh - 110px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    nav.sidebar .nav-heading {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #047857;
+      font-weight: 700;
+      padding: 0 0.75rem 0.45rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0.35rem;
+    }
+    nav.sidebar button {
+      width: 100%;
+      text-align: left;
       background: transparent;
       border: none;
-      padding: 0.85rem 1.25rem;
-      font-size: 0.92rem;
+      border-left: 4px solid transparent;
+      border-radius: 0 6px 6px 0;
+      padding: 0.75rem 0.95rem;
+      font-size: 0.91rem;
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
-      border-bottom: 3px solid transparent;
-      white-space: nowrap;
       transition: all 0.15s;
     }
-    nav.tabs button:hover {
+    nav.sidebar button:hover {
       color: var(--primary);
-      background: rgba(255,255,255,0.5);
+      background: rgba(16, 185, 129, 0.12);
     }
-    nav.tabs button.active {
+    nav.sidebar button.active {
       color: var(--primary);
       background: var(--surface);
-      border-bottom: 3px solid var(--primary);
+      border-left: 4px solid var(--primary);
+      box-shadow: 0 1px 3px rgba(6, 95, 70, 0.1);
     }
+
     main {
-      max-width: 1320px;
-      margin: 1.5rem auto;
-      padding: 0 1.25rem 3rem;
+      flex: 1;
+      min-width: 0;
+      padding: 1.5rem 1.75rem 3rem;
     }
+
+    @media (max-width: 820px) {
+      .workspace { flex-direction: column; }
+      nav.sidebar {
+        width: 100%;
+        min-height: auto;
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      nav.sidebar .nav-heading { width: 100%; }
+      nav.sidebar button {
+        width: auto;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+        border-radius: 6px;
+      }
+      nav.sidebar button.active {
+        border-left: none;
+        border-bottom: 3px solid var(--primary);
+      }
+      main { padding: 1.15rem 1rem 2.5rem; }
+    }
+
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
     .card {
@@ -92,31 +147,32 @@
       border-radius: 8px;
       padding: 1.35rem;
       margin-bottom: 1.25rem;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 1px 3px rgba(6, 78, 59, 0.06);
     }
     .card h2 {
       font-size: 1.18rem;
       color: var(--primary);
       margin-bottom: 0.75rem;
       padding-bottom: 0.4rem;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid #d1fae5;
     }
     .card h3 {
       font-size: 1rem;
       color: var(--text);
       margin: 1rem 0 0.4rem;
     }
-    p, li { font-size: 0.94rem; color: #1e293b; }
+    p, li { font-size: 0.94rem; color: #1f2937; }
     ul, ol { padding-left: 1.4rem; margin-bottom: 0.75rem; }
     li { margin-bottom: 0.35rem; }
     .formula-box {
-      background: #f1f5f9;
+      background: #ecfdf5;
       border-left: 4px solid var(--primary-light);
       padding: 0.85rem 1rem;
       font-family: "Courier New", Courier, monospace;
       font-size: 0.92rem;
       margin: 0.75rem 0;
       border-radius: 0 6px 6px 0;
+      color: #064e3b;
     }
     .grid-2 {
       display: grid;
@@ -139,7 +195,7 @@
     select, input[type="number"], input[type="text"], textarea {
       width: 100%;
       padding: 0.5rem 0.65rem;
-      border: 1px solid #94a3b8;
+      border: 1px solid #6ee7b7;
       border-radius: 5px;
       font-size: 0.9rem;
       background: #fff;
@@ -167,23 +223,23 @@
     }
     .btn-primary { background: var(--primary-light); color: #fff; }
     .btn-primary:hover { background: var(--primary); }
-    .btn-secondary { background: #e2e8f0; color: #0f172a; }
-    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-secondary { background: #d1fae5; color: #064e3b; }
+    .btn-secondary:hover { background: #a7f3d0; }
     .btn-accent { background: var(--accent); color: #fff; }
-    .btn-accent:hover { background: #115e59; }
+    .btn-accent:hover { background: #0369a1; }
     .btn-warning { background: #d97706; color: #fff; }
     .btn-warning:hover { background: #b45309; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .diff-banner {
-      background: #eff6ff;
-      border: 1px solid #93c5fd;
-      border-left: 5px solid #2563eb;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      border-left: 5px solid #059669;
       border-radius: 6px;
       padding: 0.75rem 1rem;
       margin-bottom: 1rem;
       font-size: 0.88rem;
-      color: #1e3a8a;
+      color: #064e3b;
       display: flex;
       flex-wrap: wrap;
       gap: 0.75rem;
@@ -208,7 +264,7 @@
       margin-bottom: 1rem;
     }
     .metric-box {
-      background: #f8fafc;
+      background: #f0fdf4;
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 0.7rem 0.9rem;
@@ -231,8 +287,8 @@
       flex-wrap: wrap;
       gap: 0.5rem;
       align-items: center;
-      background: #0f172a;
-      color: #f8fafc;
+      background: #022c22;
+      color: #ecfdf5;
       padding: 0.85rem 1rem;
       border-radius: 6px;
       font-family: "Courier New", Courier, monospace;
@@ -244,8 +300,8 @@
       border-radius: 4px;
       font-weight: 700;
     }
-    .seg-tag { background: #1d4ed8; color: #dbeafe; }
-    .seg-idx { background: #0f766e; color: #ccfbf1; }
+    .seg-tag { background: #047857; color: #d1fae5; }
+    .seg-idx { background: #0284c7; color: #e0f2fe; }
     .seg-off { background: #b45309; color: #fef3c7; }
 
     .badge {
@@ -271,24 +327,24 @@
       text-align: left;
     }
     th {
-      background: #f1f5f9;
+      background: #ecfdf5;
       font-weight: 700;
-      color: #1e293b;
+      color: #064e3b;
     }
     tr.active-set {
-      background: #eff6ff;
+      background: #d1fae5;
       outline: 2px solid var(--primary-light);
     }
     tr.active-config-row {
-      background: #dbeafe !important;
-      outline: 2px solid #2563eb;
+      background: #d1fae5 !important;
+      outline: 2px solid #059669;
     }
     .way-cell {
       font-family: "Courier New", Courier, monospace;
       font-size: 0.82rem;
     }
-    .way-hit { background: #dcfce7 !important; font-weight: 700; }
-    .way-fill { background: #dbeafe !important; font-weight: 700; }
+    .way-hit { background: #bbf7d0 !important; font-weight: 700; }
+    .way-fill { background: #bae6fd !important; font-weight: 700; }
     .table-scroll {
       max-height: 360px;
       overflow-y: auto;
@@ -296,18 +352,18 @@
       border-radius: 6px;
     }
     .quiz-q {
-      background: #f8fafc;
+      background: #f0fdf4;
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 1rem;
       margin-bottom: 0.9rem;
     }
-    .quiz-q p.q-title { font-weight: 700; margin-bottom: 0.55rem; }
+    .quiz-q p.q-title { font-weight: 700; margin-bottom: 0.55rem; color: #064e3b; }
     .quiz-opt {
       display: block;
       margin: 0.35rem 0;
       font-weight: 400;
-      color: var(--text);
+      color: #1f2937;
       cursor: pointer;
     }
     .quiz-opt input { width: auto; margin-right: 0.5rem; }
@@ -335,289 +391,320 @@
   <p>Interactive step-by-step cache organization simulator comparing 1-way, 2-way, 4-way, 8-way, and Fully Associative mappings under LRU, FIFO, and Seeded Random policies.</p>
 </header>
 
-<nav class="tabs">
-  <button type="button" class="tab-btn active" data-tab="theory">1. Aim &amp; Theory</button>
-  <button type="button" class="tab-btn" data-tab="procedure">2. Procedure</button>
-  <button type="button" class="tab-btn" data-tab="pretest">3. Pre-Test (5 Qs)</button>
-  <button type="button" class="tab-btn" data-tab="simulation">4. Simulation Lab</button>
-  <button type="button" class="tab-btn" data-tab="posttest">5. Post-Test (5 Qs)</button>
-</nav>
+<div class="workspace">
+  <!-- LEFT VERTICAL SIDEBAR NAVIGATION -->
+  <nav class="sidebar" aria-label="Laboratory Sections">
+    <div class="nav-heading">Lab Navigation</div>
+    <button type="button" class="tab-btn active" data-tab="aim">1. Aim</button>
+    <button type="button" class="tab-btn" data-tab="theory">2. Theory</button>
+    <button type="button" class="tab-btn" data-tab="procedure">3. Procedure</button>
+    <button type="button" class="tab-btn" data-tab="pretest">4. Pre-Test (5 Qs)</button>
+    <button type="button" class="tab-btn" data-tab="simulation">5. Simulation Lab</button>
+    <button type="button" class="tab-btn" data-tab="posttest">6. Post-Test (5 Qs)</button>
+  </nav>
 
-<main>
-  <!-- TAB 1: THEORY -->
-  <section id="theory" class="tab-panel active">
-    <div class="card">
-      <h2>Aim</h2>
-      <p>To analyze how cache associativity (Direct-Mapped, 2-Way, 4-Way, 8-Way, and Fully Associative) and block replacement policies (LRU, FIFO, and deterministic Seeded Random) govern cache hit ratios, conflict misses, and internal cache line state transitions.</p>
-    </div>
+  <main>
+    <!-- TAB 1: AIM (SEPARATE COMPONENT) -->
+    <section id="aim" class="tab-panel active">
+      <div class="card">
+        <h2>1. Aim of the Experiment</h2>
+        <p style="font-size:1rem; margin-bottom:0.85rem;">To design, simulate, and quantitatively analyze how <strong>cache associativity</strong> (Direct-Mapped, 2-Way, 4-Way, 8-Way, and Fully Associative) and <strong>block replacement policies</strong> (Least Recently Used, First-In First-Out, and deterministic Seeded Random) govern cache hit ratios, conflict misses, eviction counts, and internal cache-line state transitions.</p>
 
-    <div class="card">
-      <h2>Theoretical Background</h2>
-      <p>A CPU cache bridges the latency gap between fast processor registers and slower main memory by exploiting <strong>temporal locality</strong> (recently accessed blocks are likely to be accessed again soon) and <strong>spatial locality</strong> (addresses near a recently accessed address are likely to be referenced soon).</p>
+        <h3>Specific Learning Objectives</h3>
+        <ul>
+          <li>Decompose physical memory byte addresses into <strong>Tag</strong>, <strong>Set Index</strong>, and <strong>Block Offset</strong> bit fields for arbitrary cache geometries.</li>
+          <li>Trace cold (compulsory) misses, conflict misses, and capacity misses step-by-step across individual cache sets and ways.</li>
+          <li>Compare victim selection behavior between recency-based (<strong>LRU</strong>), arrival-order (<strong>FIFO</strong>), and repeatable pseudo-random (<strong>Seeded Random</strong>) policies.</li>
+          <li>Evaluate hardware trade-offs between tag comparator count, set indexing complexity, and hit-rate improvement across 15 organization combinations.</li>
+        </ul>
 
-      <h3>1. Cache Geometry &amp; Address Partitioning</h3>
-      <p>Given total cache capacity <strong>C</strong> bytes, block (line) size <strong>B</strong> bytes, and associativity <strong>E</strong> (number of ways per set):</p>
-      <div class="formula-box">
-        Total Cache Lines (N) = C / B<br/>
-        Number of Sets (S)    = N / E = C / (B &times; E)<br/>
-        Block Offset Bits (b) = log<sub>2</sub>(B)<br/>
-        Set Index Bits (s)    = log<sub>2</sub>(S)<br/>
-        Tag Bits (t)          = Address Width (W) - (s + b)
-      </div>
-
-      <svg viewBox="0 0 760 110" width="100%" height="110" style="max-width:760px; display:block; margin:0.75rem 0; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
-        <rect x="20" y="25" width="360" height="44" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" rx="4"/>
-        <text x="200" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">Tag (t bits)</text>
-        <rect x="380" y="25" width="200" height="44" fill="#ccfbf1" stroke="#0f766e" stroke-width="2" rx="4"/>
-        <text x="480" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#115e59">Set Index (s bits)</text>
-        <rect x="580" y="25" width="160" height="44" fill="#fef3c7" stroke="#b45309" stroke-width="2" rx="4"/>
-        <text x="660" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#92400e">Block Offset (b bits)</text>
-        <text x="20" y="92" font-family="sans-serif" font-size="12" fill="#475569">MSB (Bit W-1)</text>
-        <text x="480" y="92" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#475569">Selects 1 of S sets</text>
-        <text x="740" y="92" text-anchor="end" font-family="sans-serif" font-size="12" fill="#475569">LSB (Bit 0)</text>
-      </svg>
-
-      <h3>2. Mapping Organizations</h3>
-      <ul>
-        <li><strong>Direct-Mapped (E = 1):</strong> Each memory block maps to exactly one set (S = N). Simple hardware (1 tag comparator), zero replacement choice, but high conflict misses when two active blocks share a set index.</li>
-        <li><strong>E-Way Set-Associative (E &isin; {2, 4, 8}):</strong> Each memory block maps to a unique set <code>i = (Block Address) mod S</code>, and can reside in any of the E ways within set <code>i</code>.</li>
-        <li><strong>Fully Associative (E = N, S = 1):</strong> Every memory block can be placed in any cache line (<code>s = 0</code> index bits). Eliminates conflict misses completely, requiring N parallel tag comparators.</li>
-      </ul>
-
-      <h3>3. Block Replacement Policies (when a target set is full)</h3>
-      <ul>
-        <li><strong>Least Recently Used (LRU):</strong> Evicts the way whose last access (hit or fill) occurred furthest in the past. Approximates optimal replacement under temporal locality.</li>
-        <li><strong>First-In, First-Out (FIFO):</strong> Evicts the way that was loaded into the set earliest, ignoring subsequent cache hits to that line.</li>
-        <li><strong>Seeded Random:</strong> Selects a victim way uniformly at random using a deterministic Pseudo-Random Number Generator (Mulberry32 PRNG) initialized with a user-supplied seed for exact experimental repeatability.</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- TAB 2: PROCEDURE -->
-  <section id="procedure" class="tab-panel">
-    <div class="card">
-      <h2>Step-by-Step Laboratory Procedure</h2>
-      <ol>
-        <li>Open the <strong>4. Simulation Lab</strong> tab.</li>
-        <li>Adjust any architectural parameter (<strong>Address Width</strong>, <strong>Cache Size</strong>, <strong>Block Size</strong>, <strong>Associativity</strong>, <strong>Replacement Policy</strong>, or <strong>Random Seed</strong>). The simulator and comparison chart auto-update immediately and display a <strong>Change Comparison Banner</strong> showing the exact delta from your previous configuration.</li>
-        <li>Use <strong>Step Forward &rarr;</strong> and <strong>&larr; Step Back</strong> (or <strong>Auto Play</strong>) to inspect individual memory accesses step by step, or click <strong>Run All Steps</strong> to jump to the end of the trace.</li>
-        <li>Inspect the highlighted row in the <strong>Multi-Configuration Comparison</strong> table and grouped bar chart at the bottom to compare all 15 combinations on the same trace.</li>
-        <li>Complete the <strong>3. Pre-Test</strong> and <strong>5. Post-Test</strong> self-check quizzes.</li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- TAB 3: PRE-TEST -->
-  <section id="pretest" class="tab-panel">
-    <div class="card">
-      <h2>Pre-Test Self-Evaluation Quiz</h2>
-      <p style="margin-bottom:1rem; color:var(--muted);">Answer all 5 questions before running the simulator to test your baseline understanding.</p>
-      <div id="pretest-container"></div>
-      <div class="btn-row">
-        <button type="button" class="btn btn-primary" onclick="gradeQuiz('pre')">Submit Pre-Test</button>
-        <button type="button" class="btn btn-secondary" onclick="resetQuiz('pre')">Reset Answers</button>
-      </div>
-      <div id="pretest-score" style="margin-top:0.85rem; font-weight:700;"></div>
-    </div>
-  </section>
-
-  <!-- TAB 4: SIMULATION LAB -->
-  <section id="simulation" class="tab-panel">
-    <div class="card">
-      <h2>Cache Configuration &amp; Address Trace (Live Auto-Update)</h2>
-      <div class="controls-grid">
-        <div>
-          <label for="addrWidth">Address Width (bits)</label>
-          <select id="addrWidth" class="live-ctrl">
-            <option value="8">8-bit (256 B space)</option>
-            <option value="16" selected>16-bit (64 KB space)</option>
-            <option value="32">32-bit (4 GB space)</option>
-          </select>
-        </div>
-        <div>
-          <label for="cacheSize">Total Cache Size (Bytes)</label>
-          <select id="cacheSize" class="live-ctrl">
-            <option value="32">32 Bytes</option>
-            <option value="64" selected>64 Bytes</option>
-            <option value="128">128 Bytes</option>
-            <option value="256">256 Bytes</option>
-            <option value="512">512 Bytes</option>
-          </select>
-        </div>
-        <div>
-          <label for="blockSize">Block / Line Size (Bytes)</label>
-          <select id="blockSize" class="live-ctrl">
-            <option value="4">4 Bytes</option>
-            <option value="8" selected>8 Bytes</option>
-            <option value="16">16 Bytes</option>
-            <option value="32">32 Bytes</option>
-          </select>
-        </div>
-        <div>
-          <label for="associativity">Associativity</label>
-          <select id="associativity" class="live-ctrl">
-            <option value="1">1-Way (Direct-Mapped)</option>
-            <option value="2" selected>2-Way Set-Associative</option>
-            <option value="4">4-Way Set-Associative</option>
-            <option value="8">8-Way Set-Associative</option>
-            <option value="full">Fully Associative</option>
-          </select>
-        </div>
-        <div>
-          <label for="policy">Replacement Policy</label>
-          <select id="policy" class="live-ctrl">
-            <option value="LRU" selected>LRU (Least Recently Used)</option>
-            <option value="FIFO">FIFO (First-In, First-Out)</option>
-            <option value="RANDOM">Seeded Random</option>
-          </select>
-        </div>
-        <div>
-          <label for="prngSeed">Random Seed (Integer)</label>
-          <input type="number" id="prngSeed" class="live-ctrl" value="42" min="1" max="999999" />
+        <div class="btn-row" style="margin-top:1.1rem;">
+          <button type="button" class="btn btn-primary" onclick="switchToTab('theory')">Next: 2. Theory &rarr;</button>
+          <button type="button" class="btn btn-secondary" onclick="switchToTab('simulation')">Jump to 5. Simulation Lab</button>
         </div>
       </div>
+    </section>
 
-      <div class="grid-2">
-        <div>
-          <label for="presetTrace">Preset Benchmark Traces</label>
-          <select id="presetTrace" onchange="loadPresetTrace()">
-            <option value="thrash">Preset 1: Set Conflict Thrashing (0x00, 0x40, 0x80, 0x00, 0x40...)</option>
-            <option value="lru_vs_fifo">Preset 2: LRU vs FIFO Divergence (0x00, 0x40, 0x00, 0x80, 0x00, 0xC0, 0x00)</option>
-            <option value="spatial_temporal">Preset 3: Mixed Spatial &amp; Temporal Loop</option>
-            <option value="custom">Custom Trace (Edit Box)</option>
-          </select>
+    <!-- TAB 2: THEORY (SEPARATE COMPONENT) -->
+    <section id="theory" class="tab-panel">
+      <div class="card">
+        <h2>2. Theoretical Background</h2>
+        <p>A CPU cache bridges the latency gap between fast processor registers and slower main memory by exploiting <strong>temporal locality</strong> (recently accessed blocks are likely to be accessed again soon) and <strong>spatial locality</strong> (addresses near a recently accessed address are likely to be referenced soon).</p>
+
+        <h3>2.1 Cache Geometry &amp; Address Partitioning</h3>
+        <p>Given total cache capacity <strong>C</strong> bytes, block (line) size <strong>B</strong> bytes, and associativity <strong>E</strong> (number of ways per set):</p>
+        <div class="formula-box">
+          Total Cache Lines (N) = C / B<br/>
+          Number of Sets (S)    = N / E = C / (B &times; E)<br/>
+          Block Offset Bits (b) = log<sub>2</sub>(B)<br/>
+          Set Index Bits (s)    = log<sub>2</sub>(S)<br/>
+          Tag Bits (t)          = Address Width (W) - (s + b)
         </div>
-        <div>
-          <label for="traceInput">Memory Byte Addresses (Hex 0x.. or Decimal, comma/space separated)</label>
-          <textarea id="traceInput" class="live-ctrl" rows="2">0x00, 0x40, 0x80, 0x00, 0x40, 0x80, 0x04, 0x44, 0xC0, 0x00, 0x40, 0x80</textarea>
+
+        <svg viewBox="0 0 760 110" width="100%" height="110" style="max-width:760px; display:block; margin:0.75rem 0; border:1px solid #bbf7d0; border-radius:6px; background:#fff;">
+          <rect x="20" y="25" width="360" height="44" fill="#d1fae5" stroke="#065f46" stroke-width="2" rx="4"/>
+          <text x="200" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#064e3b">Tag (t bits)</text>
+          <rect x="380" y="25" width="200" height="44" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" rx="4"/>
+          <text x="480" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#075985">Set Index (s bits)</text>
+          <rect x="580" y="25" width="160" height="44" fill="#fef3c7" stroke="#b45309" stroke-width="2" rx="4"/>
+          <text x="660" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#92400e">Block Offset (b bits)</text>
+          <text x="20" y="92" font-family="sans-serif" font-size="12" fill="#374151">MSB (Bit W-1)</text>
+          <text x="480" y="92" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#374151">Selects 1 of S sets</text>
+          <text x="740" y="92" text-anchor="end" font-family="sans-serif" font-size="12" fill="#374151">LSB (Bit 0)</text>
+        </svg>
+
+        <h3>2.2 Mapping Organizations</h3>
+        <ul>
+          <li><strong>Direct-Mapped (E = 1):</strong> Each memory block maps to exactly one set (S = N). Simple hardware (1 tag comparator), zero replacement choice, but high conflict misses when two active blocks share a set index.</li>
+          <li><strong>E-Way Set-Associative (E &isin; {2, 4, 8}):</strong> Each memory block maps to a unique set <code>i = (Block Address) mod S</code>, and can reside in any of the E ways within set <code>i</code>.</li>
+          <li><strong>Fully Associative (E = N, S = 1):</strong> Every memory block can be placed in any cache line (<code>s = 0</code> index bits). Eliminates conflict misses completely, requiring N parallel tag comparators.</li>
+        </ul>
+
+        <h3>2.3 Block Replacement Policies (when a target set is full)</h3>
+        <ul>
+          <li><strong>Least Recently Used (LRU):</strong> Evicts the way whose last access (hit or fill) occurred furthest in the past. Approximates optimal replacement under temporal locality.</li>
+          <li><strong>First-In, First-Out (FIFO):</strong> Evicts the way that was loaded into the set earliest, ignoring subsequent cache hits to that line.</li>
+          <li><strong>Seeded Random:</strong> Selects a victim way uniformly at random using a deterministic Pseudo-Random Number Generator (Mulberry32 PRNG) initialized with a user-supplied seed for exact experimental repeatability.</li>
+        </ul>
+
+        <div class="btn-row" style="margin-top:1.1rem;">
+          <button type="button" class="btn btn-secondary" onclick="switchToTab('aim')">&larr; Back: 1. Aim</button>
+          <button type="button" class="btn btn-primary" onclick="switchToTab('procedure')">Next: 3. Procedure &rarr;</button>
         </div>
       </div>
+    </section>
 
-      <div class="btn-row">
-        <button type="button" class="btn btn-secondary" onclick="resetToStepZero()">Reset to Step 0</button>
-        <button type="button" class="btn btn-secondary" id="btnBack" onclick="stepBack()">&larr; Step Back</button>
-        <button type="button" class="btn btn-primary" id="btnStep" onclick="stepForward()">Step Forward &rarr;</button>
-        <button type="button" class="btn btn-accent" id="btnPlay" onclick="togglePlay()">Auto Play</button>
-        <button type="button" class="btn btn-primary" onclick="runToEnd()">Run All Steps</button>
-        <label style="display:inline-flex; align-items:center; gap:0.35rem; margin-left:0.5rem; cursor:pointer; font-size:0.84rem; color:#0f172a;">
-          <input type="checkbox" id="autoJumpEnd" checked style="width:auto;" /> Show full trace result immediately on parameter change
-        </label>
+    <!-- TAB 3: PROCEDURE -->
+    <section id="procedure" class="tab-panel">
+      <div class="card">
+        <h2>3. Step-by-Step Laboratory Procedure</h2>
+        <ol>
+          <li>Select <strong>5. Simulation Lab</strong> from the left navigation sidebar.</li>
+          <li>Adjust any architectural parameter (<strong>Address Width</strong>, <strong>Cache Size</strong>, <strong>Block Size</strong>, <strong>Associativity</strong>, <strong>Replacement Policy</strong>, or <strong>Random Seed</strong>). The simulator and comparison chart auto-update immediately and display a <strong>Change Detected</strong> banner showing the exact delta from your previous configuration.</li>
+          <li>Use <strong>Step Forward &rarr;</strong> and <strong>&larr; Step Back</strong> (or <strong>Auto Play</strong>) to inspect individual memory accesses step by step, or click <strong>Run All Steps</strong> to jump to the end of the trace.</li>
+          <li>Inspect the highlighted row in the <strong>Multi-Configuration Comparison</strong> table and grouped bar chart at the bottom to compare all 15 combinations on the same trace.</li>
+          <li>Complete the <strong>4. Pre-Test</strong> and <strong>6. Post-Test</strong> self-check quizzes.</li>
+        </ol>
       </div>
-      <div id="config-warning" style="color:#b91c1c; font-size:0.85rem; font-weight:600; margin-top:0.5rem;"></div>
-    </div>
+    </section>
 
-    <!-- LIVE CHANGE DIFF BANNER -->
-    <div class="diff-banner" id="diffBanner">
-      <span><strong>Active Configuration:</strong> 2-Way Set-Associative, LRU, 64B Cache / 8B Block. Change any setting above to see an instant before/after comparison.</span>
-    </div>
-
-    <!-- LIVE METRICS & ADDRESS BREAKDOWN -->
-    <div class="card">
-      <h2>Live Execution State &amp; Address Decomposition</h2>
-      <div class="metrics-bar">
-        <div class="metric-box"><div class="val" id="mStep">0 / 0</div><div class="lbl">Step Progress</div></div>
-        <div class="metric-box"><div class="val" id="mGeom">4 Sets &times; 2 Ways</div><div class="lbl">Cache Geometry</div></div>
-        <div class="metric-box"><div class="val" id="mHits" style="color:#15803d;">0</div><div class="lbl">Cache Hits</div></div>
-        <div class="metric-box"><div class="val" id="mMisses" style="color:#b91c1c;">0</div><div class="lbl">Cache Misses</div></div>
-        <div class="metric-box"><div class="val" id="mHitRate">0.0%</div><div class="lbl">Hit Ratio</div></div>
-        <div class="metric-box"><div class="val" id="mEvictions" style="color:#b45309;">0</div><div class="lbl">Evictions</div></div>
+    <!-- TAB 4: PRE-TEST -->
+    <section id="pretest" class="tab-panel">
+      <div class="card">
+        <h2>4. Pre-Test Self-Evaluation Quiz</h2>
+        <p style="margin-bottom:1rem; color:var(--muted);">Answer all 5 questions before running the simulator to test your baseline understanding.</p>
+        <div id="pretest-container"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="gradeQuiz('pre')">Submit Pre-Test</button>
+          <button type="button" class="btn btn-secondary" onclick="resetQuiz('pre')">Reset Answers</button>
+        </div>
+        <div id="pretest-score" style="margin-top:0.85rem; font-weight:700;"></div>
       </div>
+    </section>
 
-      <div class="addr-breakdown" id="addrBreakdown">
-        <span>Use <strong>Step Forward</strong> or <strong>Step Back</strong> to inspect each address breakdown.</span>
-      </div>
-
-      <div class="grid-2">
-        <div>
-          <h3>Per-Set Cache State (Live Ways)</h3>
-          <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.4rem;">
-            Highlighted row = active set. Cell format: <code>[V=1] Tag | LRU:r | FIFO:#</code> (LRU rank 0 = Most Recently Used).
-          </p>
-          <div class="table-scroll">
-            <table id="cacheStateTable">
-              <thead><tr><th>Set</th><th>Way 0</th><th>Way 1</th></tr></thead>
-              <tbody></tbody>
-            </table>
+    <!-- TAB 5: SIMULATION LAB -->
+    <section id="simulation" class="tab-panel">
+      <div class="card">
+        <h2>5. Cache Configuration &amp; Address Trace (Live Auto-Update)</h2>
+        <div class="controls-grid">
+          <div>
+            <label for="addrWidth">Address Width (bits)</label>
+            <select id="addrWidth" class="live-ctrl">
+              <option value="8">8-bit (256 B space)</option>
+              <option value="16" selected>16-bit (64 KB space)</option>
+              <option value="32">32-bit (4 GB space)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cacheSize">Total Cache Size (Bytes)</label>
+            <select id="cacheSize" class="live-ctrl">
+              <option value="32">32 Bytes</option>
+              <option value="64" selected>64 Bytes</option>
+              <option value="128">128 Bytes</option>
+              <option value="256">256 Bytes</option>
+              <option value="512">512 Bytes</option>
+            </select>
+          </div>
+          <div>
+            <label for="blockSize">Block / Line Size (Bytes)</label>
+            <select id="blockSize" class="live-ctrl">
+              <option value="4">4 Bytes</option>
+              <option value="8" selected>8 Bytes</option>
+              <option value="16">16 Bytes</option>
+              <option value="32">32 Bytes</option>
+            </select>
+          </div>
+          <div>
+            <label for="associativity">Associativity</label>
+            <select id="associativity" class="live-ctrl">
+              <option value="1">1-Way (Direct-Mapped)</option>
+              <option value="2" selected>2-Way Set-Associative</option>
+              <option value="4">4-Way Set-Associative</option>
+              <option value="8">8-Way Set-Associative</option>
+              <option value="full">Fully Associative</option>
+            </select>
+          </div>
+          <div>
+            <label for="policy">Replacement Policy</label>
+            <select id="policy" class="live-ctrl">
+              <option value="LRU" selected>LRU (Least Recently Used)</option>
+              <option value="FIFO">FIFO (First-In, First-Out)</option>
+              <option value="RANDOM">Seeded Random</option>
+            </select>
+          </div>
+          <div>
+            <label for="prngSeed">Random Seed (Integer)</label>
+            <input type="number" id="prngSeed" class="live-ctrl" value="42" min="1" max="999999" />
           </div>
         </div>
 
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <h3>Step-by-Step Access Log</h3>
-            <button type="button" class="btn btn-secondary" style="padding:0.25rem 0.6rem; font-size:0.78rem;" onclick="exportLogCSV()">Export CSV</button>
+        <div class="grid-2">
+          <div>
+            <label for="presetTrace">Preset Benchmark Traces</label>
+            <select id="presetTrace" onchange="loadPresetTrace()">
+              <option value="thrash">Preset 1: Set Conflict Thrashing (0x00, 0x40, 0x80, 0x00, 0x40...)</option>
+              <option value="lru_vs_fifo">Preset 2: LRU vs FIFO Divergence (0x00, 0x40, 0x00, 0x80, 0x00, 0xC0, 0x00)</option>
+              <option value="spatial_temporal">Preset 3: Mixed Spatial &amp; Temporal Loop</option>
+              <option value="custom">Custom Trace (Edit Box)</option>
+            </select>
           </div>
-          <div class="table-scroll" style="margin-top:0.45rem;">
-            <table id="accessLogTable">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Address</th>
-                  <th>Tag</th>
-                  <th>Set</th>
-                  <th>Result</th>
-                  <th>Way / Action</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
+          <div>
+            <label for="traceInput">Memory Byte Addresses (Hex 0x.. or Decimal, comma/space separated)</label>
+            <textarea id="traceInput" class="live-ctrl" rows="2">0x00, 0x40, 0x80, 0x00, 0x40, 0x80, 0x04, 0x44, 0xC0, 0x00, 0x40, 0x80</textarea>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="resetToStepZero()">Reset to Step 0</button>
+          <button type="button" class="btn btn-secondary" id="btnBack" onclick="stepBack()">&larr; Step Back</button>
+          <button type="button" class="btn btn-primary" id="btnStep" onclick="stepForward()">Step Forward &rarr;</button>
+          <button type="button" class="btn btn-accent" id="btnPlay" onclick="togglePlay()">Auto Play</button>
+          <button type="button" class="btn btn-primary" onclick="runToEnd()">Run All Steps</button>
+          <label style="display:inline-flex; align-items:center; gap:0.35rem; margin-left:0.5rem; cursor:pointer; font-size:0.84rem; color:#064e3b;">
+            <input type="checkbox" id="autoJumpEnd" checked style="width:auto;" /> Show full trace result immediately on parameter change
+          </label>
+        </div>
+        <div id="config-warning" style="color:#b91c1c; font-size:0.85rem; font-weight:600; margin-top:0.5rem;"></div>
+      </div>
+
+      <!-- LIVE CHANGE DIFF BANNER -->
+      <div class="diff-banner" id="diffBanner">
+        <span><strong>Active Configuration:</strong> 2-Way Set-Associative, LRU, 64B Cache / 8B Block. Change any setting above to see an instant before/after comparison.</span>
+      </div>
+
+      <!-- LIVE METRICS & ADDRESS BREAKDOWN -->
+      <div class="card">
+        <h2>Live Execution State &amp; Address Decomposition</h2>
+        <div class="metrics-bar">
+          <div class="metric-box"><div class="val" id="mStep">0 / 0</div><div class="lbl">Step Progress</div></div>
+          <div class="metric-box"><div class="val" id="mGeom">4 Sets &times; 2 Ways</div><div class="lbl">Cache Geometry</div></div>
+          <div class="metric-box"><div class="val" id="mHits" style="color:#15803d;">0</div><div class="lbl">Cache Hits</div></div>
+          <div class="metric-box"><div class="val" id="mMisses" style="color:#b91c1c;">0</div><div class="lbl">Cache Misses</div></div>
+          <div class="metric-box"><div class="val" id="mHitRate">0.0%</div><div class="lbl">Hit Ratio</div></div>
+          <div class="metric-box"><div class="val" id="mEvictions" style="color:#b45309;">0</div><div class="lbl">Evictions</div></div>
+        </div>
+
+        <div class="addr-breakdown" id="addrBreakdown">
+          <span>Use <strong>Step Forward</strong> or <strong>Step Back</strong> to inspect each address breakdown.</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h3>Per-Set Cache State (Live Ways)</h3>
+            <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.4rem;">
+              Highlighted row = active set. Cell format: <code>[V=1] Tag | LRU:r | FIFO:#</code> (LRU rank 0 = Most Recently Used).
+            </p>
+            <div class="table-scroll">
+              <table id="cacheStateTable">
+                <thead><tr><th>Set</th><th>Way 0</th><th>Way 1</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>Step-by-Step Access Log</h3>
+              <button type="button" class="btn btn-secondary" style="padding:0.25rem 0.6rem; font-size:0.78rem;" onclick="exportLogCSV()">Export CSV</button>
+            </div>
+            <div class="table-scroll" style="margin-top:0.45rem;">
+              <table id="accessLogTable">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Address</th>
+                    <th>Tag</th>
+                    <th>Set</th>
+                    <th>Result</th>
+                    <th>Way / Action</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- MULTI-CONFIG COMPARISON -->
-    <div class="card" id="comparisonCard">
-      <h2>Live Multi-Configuration Comparison (All 15 Combinations)</h2>
-      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.8rem;">
-        Automatically updated whenever you change cache size, block size, seed, or trace. Your currently selected configuration is <strong>highlighted in blue</strong>.
-      </p>
+      <!-- MULTI-CONFIG COMPARISON -->
+      <div class="card" id="comparisonCard">
+        <h2>Live Multi-Configuration Comparison (All 15 Combinations)</h2>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.8rem;">
+          Automatically updated whenever you change cache size, block size, seed, or trace. Your currently selected configuration is <strong>highlighted in green</strong>.
+        </p>
 
-      <canvas id="comparisonChart" width="900" height="340"></canvas>
+        <canvas id="comparisonChart" width="900" height="340"></canvas>
 
-      <div class="table-scroll" style="margin-top:1rem;">
-        <table id="comparisonTable">
-          <thead>
-            <tr>
-              <th>Associativity</th>
-              <th>Sets &times; Ways</th>
-              <th>Policy</th>
-              <th>Hits</th>
-              <th>Misses</th>
-              <th>Evictions</th>
-              <th>Hit Ratio (%)</th>
-              <th>Miss Rate (%)</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+        <div class="table-scroll" style="margin-top:1rem;">
+          <table id="comparisonTable">
+            <thead>
+              <tr>
+                <th>Associativity</th>
+                <th>Sets &times; Ways</th>
+                <th>Policy</th>
+                <th>Hits</th>
+                <th>Misses</th>
+                <th>Evictions</th>
+                <th>Hit Ratio (%)</th>
+                <th>Miss Rate (%)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- TAB 5: POST-TEST -->
-  <section id="posttest" class="tab-panel">
-    <div class="card">
-      <h2>Post-Test Self-Evaluation Quiz</h2>
-      <p style="margin-bottom:1rem; color:var(--muted);">Verify your understanding of set-associative mapping, address bit splits, and replacement behavior.</p>
-      <div id="posttest-container"></div>
-      <div class="btn-row">
-        <button type="button" class="btn btn-primary" onclick="gradeQuiz('post')">Submit Post-Test</button>
-        <button type="button" class="btn btn-secondary" onclick="resetQuiz('post')">Reset Answers</button>
+    <!-- TAB 6: POST-TEST -->
+    <section id="posttest" class="tab-panel">
+      <div class="card">
+        <h2>6. Post-Test Self-Evaluation Quiz</h2>
+        <p style="margin-bottom:1rem; color:var(--muted);">Verify your understanding of set-associative mapping, address bit splits, and replacement behavior.</p>
+        <div id="posttest-container"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="gradeQuiz('post')">Submit Post-Test</button>
+          <button type="button" class="btn btn-secondary" onclick="resetQuiz('post')">Reset Answers</button>
+        </div>
+        <div id="posttest-score" style="margin-top:0.85rem; font-weight:700;"></div>
       </div>
-      <div id="posttest-score" style="margin-top:0.85rem; font-weight:700;"></div>
-    </div>
-  </section>
-</main>
+    </section>
+  </main>
+</div>
 
 <script>
   // --- TAB NAVIGATION ---
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById(btn.dataset.tab).classList.add('active');
+  function switchToTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tabId);
     });
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.classList.toggle('active', p.id === tabId);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchToTab(btn.dataset.tab));
   });
 
   // --- DETERMINISTIC SEEDED PRNG (Mulberry32) ---
@@ -858,7 +945,6 @@
     const newRes = simulateTrace(cfg, trace);
     const newSum = summarizeResult(newRes);
 
-    // Update Diff Banner
     const diffEl = document.getElementById('diffBanner');
     if (prevSummary && changedFieldLabel) {
       const deltaPct = newSum.hitPct - prevSummary.hitPct;
@@ -868,7 +954,7 @@
         <div>
           <strong>Change Detected (${changedFieldLabel}):</strong>
           <span>${prevSummary.label}</span> &rarr; <strong>${newSum.label}</strong>
-          <span style="margin-left:0.5rem; color:#475569;">(${newSum.geom} | ${newSum.bits})</span>
+          <span style="margin-left:0.5rem; color:#374151;">(${newSum.geom} | ${newSum.bits})</span>
         </div>
         <div>
           Hit Ratio: <strong>${prevSummary.hitPct.toFixed(1)}%</strong> &rarr; <strong>${newSum.hitPct.toFixed(1)}%</strong>
@@ -960,7 +1046,7 @@
         const isTargetWay = isActiveSet && snap.event.targetWay === wIdx;
         const cellClass = isTargetWay ? (snap.event.isHit ? 'way-cell way-hit' : 'way-cell way-fill') : 'way-cell';
         if (!way.valid) {
-          tbody += `<td class="${cellClass}" style="color:#94a3b8;">[V=0] Empty</td>`;
+          tbody += `<td class="${cellClass}" style="color:#6b7280;">[V=0] Empty</td>`;
         } else {
           tbody += `<td class="${cellClass}">[V=1] <strong>${formatHex(way.tag, meta.tagBits)}</strong> | LRU:${way.lruRank} | FIFO:#${way.fifoOrder}</td>`;
         }
@@ -976,7 +1062,7 @@
       const badge = ev.isHit
         ? `<span class="badge badge-hit">HIT</span>`
         : `<span class="badge badge-miss">MISS</span>`;
-      logHtml += `<tr style="${i === currentStep ? 'background:#eff6ff; font-weight:600;' : ''}">
+      logHtml += `<tr style="${i === currentStep ? 'background:#d1fae5; font-weight:600;' : ''}">
         <td>${ev.step}</td>
         <td><code>${formatHex(ev.addr, meta.addrWidth)}</code></td>
         <td><code>${formatHex(ev.tag, meta.tagBits)}</code></td>
@@ -1117,25 +1203,25 @@
     const chartW = W - padLeft - padRight;
     const chartH = H - padTop - padBottom;
 
-    ctx.fillStyle = "#0f172a";
+    ctx.fillStyle = "#064e3b";
     ctx.font = "bold 14px sans-serif";
     ctx.fillText("Hit Ratio (%) Across Cache Associativity & Replacement Policy", padLeft, 24);
 
-    const colors = { LRU: "#2563eb", FIFO: "#0d9488", RANDOM: "#d97706" };
+    const colors = { LRU: "#059669", FIFO: "#0284c7", RANDOM: "#d97706" };
     let legX = W - 260;
     policies.forEach(p => {
       ctx.fillStyle = colors[p];
       ctx.fillRect(legX, 13, 14, 14);
-      ctx.fillStyle = "#1e293b";
+      ctx.fillStyle = "#064e3b";
       ctx.font = "12px sans-serif";
       ctx.fillText(p, legX + 19, 24);
       legX += 82;
     });
 
-    ctx.strokeStyle = "#e2e8f0";
+    ctx.strokeStyle = "#d1fae5";
     ctx.lineWidth = 1;
     ctx.font = "11px sans-serif";
-    ctx.fillStyle = "#475569";
+    ctx.fillStyle = "#374151";
     for (let pct = 0; pct <= 100; pct += 20) {
       const y = padTop + chartH - (pct / 100) * chartH;
       ctx.beginPath();
@@ -1160,13 +1246,13 @@
         ctx.fillStyle = colors[pol];
         ctx.fillRect(x, y, barWidth, barH);
 
-        ctx.fillStyle = "#0f172a";
+        ctx.fillStyle = "#064e3b";
         ctx.font = "bold 10px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(`${val.toFixed(0)}%`, x + barWidth / 2, y - 4);
       });
 
-      ctx.fillStyle = "#0f172a";
+      ctx.fillStyle = "#064e3b";
       ctx.font = "bold 12px sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(label, groupCenter, padTop + chartH + 22);
