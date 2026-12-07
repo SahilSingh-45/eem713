@@ -1146,7 +1146,6 @@
     const trace = parseTrace(document.getElementById('traceInput').value, baseCfg.addrWidth);
     if (trace.length === 0) return;
 
-    document.getElementById('compSeedLbl').textContent = baseCfg.seed;
     const assocs = [
       { key: '1', label: '1-Way (Direct)' },
       { key: '2', label: '2-Way' },
