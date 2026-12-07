@@ -6,14 +6,14 @@
   <title>EEM713 Virtual Lab | Set-Associative Cache & Replacement Policies</title>
   <style>
     :root {
-      --primary: #065f46;
-      --primary-light: #059669;
-      --accent: #0284c7;
-      --bg: #f0fdf4;
-      --surface: #ffffff;
-      --border: #bbf7d0;
-      --text: #064e3b;
-      --muted: #374151;
+      --primary: #27272a;       /* Light Black / Charcoal */
+      --primary-light: #3f3f46; /* Medium Charcoal */
+      --accent: #52525b;        /* Slate Gray Accent */
+      --bg: #f4f4f5;            /* Light Gray Canvas */
+      --surface: #ffffff;       /* Pure White Cards */
+      --border: #d4d4d8;        /* Neutral Light Gray Border */
+      --text: #18181b;          /* Soft Charcoal Black Text */
+      --muted: #52525b;         /* Muted Gray Subtext */
       --hit-bg: #dcfce7;
       --hit-text: #166534;
       --miss-bg: #fee2e2;
@@ -29,16 +29,16 @@
       line-height: 1.55;
     }
     header {
-      background: linear-gradient(135deg, #022c22 0%, #065f46 100%);
-      color: #fff;
+      background: linear-gradient(135deg, #18181b 0%, #3f3f46 100%);
+      color: #ffffff;
       padding: 1.25rem 2rem;
-      border-bottom: 4px solid #10b981;
+      border-bottom: 4px solid #a1a1aa;
     }
     header .course-tag {
       font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #6ee7b7;
+      color: #d4d4d8;
       font-weight: 600;
     }
     header h1 {
@@ -48,7 +48,7 @@
     }
     header p {
       font-size: 0.9rem;
-      color: #d1fae5;
+      color: #e4e4e7;
       margin-top: 0.25rem;
     }
 
@@ -63,7 +63,7 @@
     nav.sidebar {
       width: 245px;
       flex-shrink: 0;
-      background: #ecfdf5;
+      background: #e4e4e7;
       border-right: 1px solid var(--border);
       padding: 1.25rem 0.75rem;
       position: sticky;
@@ -77,7 +77,7 @@
       font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #047857;
+      color: #3f3f46;
       font-weight: 700;
       padding: 0 0.75rem 0.45rem;
       border-bottom: 1px solid var(--border);
@@ -98,14 +98,14 @@
       transition: all 0.15s;
     }
     nav.sidebar button:hover {
-      color: var(--primary);
-      background: rgba(16, 185, 129, 0.12);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.65);
     }
     nav.sidebar button.active {
-      color: var(--primary);
+      color: #18181b;
       background: var(--surface);
-      border-left: 4px solid var(--primary);
-      box-shadow: 0 1px 3px rgba(6, 95, 70, 0.1);
+      border-left: 4px solid #27272a;
+      box-shadow: 0 1px 3px rgba(24, 24, 27, 0.08);
     }
 
     main {
@@ -134,7 +134,7 @@
       }
       nav.sidebar button.active {
         border-left: none;
-        border-bottom: 3px solid var(--primary);
+        border-bottom: 3px solid #27272a;
       }
       main { padding: 1.15rem 1rem 2.5rem; }
     }
@@ -147,32 +147,32 @@
       border-radius: 8px;
       padding: 1.35rem;
       margin-bottom: 1.25rem;
-      box-shadow: 0 1px 3px rgba(6, 78, 59, 0.06);
+      box-shadow: 0 1px 3px rgba(24, 24, 27, 0.05);
     }
     .card h2 {
       font-size: 1.18rem;
       color: var(--primary);
       margin-bottom: 0.75rem;
       padding-bottom: 0.4rem;
-      border-bottom: 1px solid #d1fae5;
+      border-bottom: 1px solid #e4e4e7;
     }
     .card h3 {
       font-size: 1rem;
       color: var(--text);
       margin: 1rem 0 0.4rem;
     }
-    p, li { font-size: 0.94rem; color: #1f2937; }
+    p, li { font-size: 0.94rem; color: #27272a; }
     ul, ol { padding-left: 1.4rem; margin-bottom: 0.75rem; }
     li { margin-bottom: 0.35rem; }
     .formula-box {
-      background: #ecfdf5;
-      border-left: 4px solid var(--primary-light);
+      background: #f4f4f5;
+      border-left: 4px solid #3f3f46;
       padding: 0.85rem 1rem;
       font-family: "Courier New", Courier, monospace;
       font-size: 0.92rem;
       margin: 0.75rem 0;
       border-radius: 0 6px 6px 0;
-      color: #064e3b;
+      color: #18181b;
     }
     .grid-2 {
       display: grid;
@@ -195,10 +195,10 @@
     select, input[type="number"], input[type="text"], textarea {
       width: 100%;
       padding: 0.5rem 0.65rem;
-      border: 1px solid #6ee7b7;
+      border: 1px solid #a1a1aa;
       border-radius: 5px;
       font-size: 0.9rem;
-      background: #fff;
+      background: #ffffff;
       color: var(--text);
     }
     textarea {
@@ -221,30 +221,31 @@
       cursor: pointer;
       transition: background 0.15s;
     }
-    .btn-primary { background: var(--primary-light); color: #fff; }
-    .btn-primary:hover { background: var(--primary); }
-    .btn-secondary { background: #d1fae5; color: #064e3b; }
-    .btn-secondary:hover { background: #a7f3d0; }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-accent:hover { background: #0369a1; }
-    .btn-warning { background: #d97706; color: #fff; }
+    .btn-primary { background: #27272a; color: #ffffff; }
+    .btn-primary:hover { background: #18181b; }
+    .btn-secondary { background: #e4e4e7; color: #18181b; border: 1px solid #d4d4d8; }
+    .btn-secondary:hover { background: #d4d4d8; }
+    .btn-accent { background: #52525b; color: #ffffff; }
+    .btn-accent:hover { background: #3f3f46; }
+    .btn-warning { background: #d97706; color: #ffffff; }
     .btn-warning:hover { background: #b45309; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .diff-banner {
-      background: #ecfdf5;
-      border: 1px solid #6ee7b7;
-      border-left: 5px solid #059669;
+      background: #ffffff;
+      border: 1px solid #d4d4d8;
+      border-left: 5px solid #27272a;
       border-radius: 6px;
       padding: 0.75rem 1rem;
       margin-bottom: 1rem;
       font-size: 0.88rem;
-      color: #064e3b;
+      color: #18181b;
       display: flex;
       flex-wrap: wrap;
       gap: 0.75rem;
       align-items: center;
       justify-content: space-between;
+      box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
     }
     .diff-pill {
       display: inline-block;
@@ -255,7 +256,7 @@
     }
     .diff-up { background: #dcfce7; color: #166534; }
     .diff-down { background: #fee2e2; color: #991b1b; }
-    .diff-same { background: #e2e8f0; color: #334155; }
+    .diff-same { background: #e4e4e7; color: #27272a; }
 
     .metrics-bar {
       display: grid;
@@ -264,7 +265,7 @@
       margin-bottom: 1rem;
     }
     .metric-box {
-      background: #f0fdf4;
+      background: #fafafa;
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 0.7rem 0.9rem;
@@ -273,7 +274,7 @@
     .metric-box .val {
       font-size: 1.35rem;
       font-weight: 700;
-      color: var(--primary);
+      color: #18181b;
     }
     .metric-box .lbl {
       font-size: 0.76rem;
@@ -287,8 +288,8 @@
       flex-wrap: wrap;
       gap: 0.5rem;
       align-items: center;
-      background: #022c22;
-      color: #ecfdf5;
+      background: #27272a;
+      color: #fafafa;
       padding: 0.85rem 1rem;
       border-radius: 6px;
       font-family: "Courier New", Courier, monospace;
@@ -300,9 +301,9 @@
       border-radius: 4px;
       font-weight: 700;
     }
-    .seg-tag { background: #047857; color: #d1fae5; }
-    .seg-idx { background: #0284c7; color: #e0f2fe; }
-    .seg-off { background: #b45309; color: #fef3c7; }
+    .seg-tag { background: #3f3f46; color: #ffffff; border: 1px solid #71717a; }
+    .seg-idx { background: #52525b; color: #f4f4f5; border: 1px solid #a1a1aa; }
+    .seg-off { background: #e4e4e7; color: #18181b; }
 
     .badge {
       display: inline-block;
@@ -327,24 +328,24 @@
       text-align: left;
     }
     th {
-      background: #ecfdf5;
+      background: #f4f4f5;
       font-weight: 700;
-      color: #064e3b;
+      color: #18181b;
     }
     tr.active-set {
-      background: #d1fae5;
-      outline: 2px solid var(--primary-light);
+      background: #f4f4f5;
+      outline: 2px solid #3f3f46;
     }
     tr.active-config-row {
-      background: #d1fae5 !important;
-      outline: 2px solid #059669;
+      background: #e4e4e7 !important;
+      outline: 2px solid #27272a;
     }
     .way-cell {
       font-family: "Courier New", Courier, monospace;
       font-size: 0.82rem;
     }
-    .way-hit { background: #bbf7d0 !important; font-weight: 700; }
-    .way-fill { background: #bae6fd !important; font-weight: 700; }
+    .way-hit { background: #dcfce7 !important; font-weight: 700; }
+    .way-fill { background: #e4e4e7 !important; font-weight: 700; }
     .table-scroll {
       max-height: 360px;
       overflow-y: auto;
@@ -352,18 +353,18 @@
       border-radius: 6px;
     }
     .quiz-q {
-      background: #f0fdf4;
+      background: #fafafa;
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 1rem;
       margin-bottom: 0.9rem;
     }
-    .quiz-q p.q-title { font-weight: 700; margin-bottom: 0.55rem; color: #064e3b; }
+    .quiz-q p.q-title { font-weight: 700; margin-bottom: 0.55rem; color: #18181b; }
     .quiz-opt {
       display: block;
       margin: 0.35rem 0;
       font-weight: 400;
-      color: #1f2937;
+      color: #27272a;
       cursor: pointer;
     }
     .quiz-opt input { width: auto; margin-right: 0.5rem; }
@@ -441,16 +442,16 @@
           Tag Bits (t)          = Address Width (W) - (s + b)
         </div>
 
-        <svg viewBox="0 0 760 110" width="100%" height="110" style="max-width:760px; display:block; margin:0.75rem 0; border:1px solid #bbf7d0; border-radius:6px; background:#fff;">
-          <rect x="20" y="25" width="360" height="44" fill="#d1fae5" stroke="#065f46" stroke-width="2" rx="4"/>
-          <text x="200" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#064e3b">Tag (t bits)</text>
-          <rect x="380" y="25" width="200" height="44" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" rx="4"/>
-          <text x="480" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#075985">Set Index (s bits)</text>
-          <rect x="580" y="25" width="160" height="44" fill="#fef3c7" stroke="#b45309" stroke-width="2" rx="4"/>
-          <text x="660" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#92400e">Block Offset (b bits)</text>
-          <text x="20" y="92" font-family="sans-serif" font-size="12" fill="#374151">MSB (Bit W-1)</text>
-          <text x="480" y="92" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#374151">Selects 1 of S sets</text>
-          <text x="740" y="92" text-anchor="end" font-family="sans-serif" font-size="12" fill="#374151">LSB (Bit 0)</text>
+        <svg viewBox="0 0 760 110" width="100%" height="110" style="max-width:760px; display:block; margin:0.75rem 0; border:1px solid #d4d4d8; border-radius:6px; background:#fff;">
+          <rect x="20" y="25" width="360" height="44" fill="#27272a" stroke="#18181b" stroke-width="2" rx="4"/>
+          <text x="200" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#ffffff">Tag (t bits)</text>
+          <rect x="380" y="25" width="200" height="44" fill="#e4e4e7" stroke="#52525b" stroke-width="2" rx="4"/>
+          <text x="480" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#18181b">Set Index (s bits)</text>
+          <rect x="580" y="25" width="160" height="44" fill="#fafafa" stroke="#71717a" stroke-width="2" rx="4"/>
+          <text x="660" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#3f3f46">Block Offset (b bits)</text>
+          <text x="20" y="92" font-family="sans-serif" font-size="12" fill="#52525b">MSB (Bit W-1)</text>
+          <text x="480" y="92" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#52525b">Selects 1 of S sets</text>
+          <text x="740" y="92" text-anchor="end" font-family="sans-serif" font-size="12" fill="#52525b">LSB (Bit 0)</text>
         </svg>
 
         <h3>2.2 Mapping Organizations</h3>
@@ -580,7 +581,7 @@
           <button type="button" class="btn btn-primary" id="btnStep" onclick="stepForward()">Step Forward &rarr;</button>
           <button type="button" class="btn btn-accent" id="btnPlay" onclick="togglePlay()">Auto Play</button>
           <button type="button" class="btn btn-primary" onclick="runToEnd()">Run All Steps</button>
-          <label style="display:inline-flex; align-items:center; gap:0.35rem; margin-left:0.5rem; cursor:pointer; font-size:0.84rem; color:#064e3b;">
+          <label style="display:inline-flex; align-items:center; gap:0.35rem; margin-left:0.5rem; cursor:pointer; font-size:0.84rem; color:#18181b;">
             <input type="checkbox" id="autoJumpEnd" checked style="width:auto;" /> Show full trace result immediately on parameter change
           </label>
         </div>
@@ -650,7 +651,7 @@
       <div class="card" id="comparisonCard">
         <h2>Live Multi-Configuration Comparison (All 15 Combinations)</h2>
         <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.8rem;">
-          Automatically updated whenever you change cache size, block size, seed, or trace. Your currently selected configuration is <strong>highlighted in green</strong>.
+          Automatically updated whenever you change cache size, block size, seed, or trace. Your currently selected configuration is <strong>highlighted in charcoal</strong>.
         </p>
 
         <canvas id="comparisonChart" width="900" height="340"></canvas>
@@ -954,7 +955,7 @@
         <div>
           <strong>Change Detected (${changedFieldLabel}):</strong>
           <span>${prevSummary.label}</span> &rarr; <strong>${newSum.label}</strong>
-          <span style="margin-left:0.5rem; color:#374151;">(${newSum.geom} | ${newSum.bits})</span>
+          <span style="margin-left:0.5rem; color:#52525b;">(${newSum.geom} | ${newSum.bits})</span>
         </div>
         <div>
           Hit Ratio: <strong>${prevSummary.hitPct.toFixed(1)}%</strong> &rarr; <strong>${newSum.hitPct.toFixed(1)}%</strong>
@@ -1046,7 +1047,7 @@
         const isTargetWay = isActiveSet && snap.event.targetWay === wIdx;
         const cellClass = isTargetWay ? (snap.event.isHit ? 'way-cell way-hit' : 'way-cell way-fill') : 'way-cell';
         if (!way.valid) {
-          tbody += `<td class="${cellClass}" style="color:#6b7280;">[V=0] Empty</td>`;
+          tbody += `<td class="${cellClass}" style="color:#71717a;">[V=0] Empty</td>`;
         } else {
           tbody += `<td class="${cellClass}">[V=1] <strong>${formatHex(way.tag, meta.tagBits)}</strong> | LRU:${way.lruRank} | FIFO:#${way.fifoOrder}</td>`;
         }
@@ -1062,7 +1063,7 @@
       const badge = ev.isHit
         ? `<span class="badge badge-hit">HIT</span>`
         : `<span class="badge badge-miss">MISS</span>`;
-      logHtml += `<tr style="${i === currentStep ? 'background:#d1fae5; font-weight:600;' : ''}">
+      logHtml += `<tr style="${i === currentStep ? 'background:#f4f4f5; font-weight:600;' : ''}">
         <td>${ev.step}</td>
         <td><code>${formatHex(ev.addr, meta.addrWidth)}</code></td>
         <td><code>${formatHex(ev.tag, meta.tagBits)}</code></td>
@@ -1202,25 +1203,28 @@
     const chartW = W - padLeft - padRight;
     const chartH = H - padTop - padBottom;
 
-    ctx.fillStyle = "#064e3b";
+    ctx.fillStyle = "#18181b";
     ctx.font = "bold 14px sans-serif";
     ctx.fillText("Hit Ratio (%) Across Cache Associativity & Replacement Policy", padLeft, 24);
 
-    const colors = { LRU: "#059669", FIFO: "#0284c7", RANDOM: "#d97706" };
+    const colors = { LRU: "#18181b", FIFO: "#71717a", RANDOM: "#d4d4d8" };
+    const borders = { LRU: "#18181b", FIFO: "#52525b", RANDOM: "#71717a" };
     let legX = W - 260;
     policies.forEach(p => {
       ctx.fillStyle = colors[p];
       ctx.fillRect(legX, 13, 14, 14);
-      ctx.fillStyle = "#064e3b";
+      ctx.strokeStyle = borders[p];
+      ctx.strokeRect(legX, 13, 14, 14);
+      ctx.fillStyle = "#18181b";
       ctx.font = "12px sans-serif";
       ctx.fillText(p, legX + 19, 24);
       legX += 82;
     });
 
-    ctx.strokeStyle = "#d1fae5";
+    ctx.strokeStyle = "#e4e4e7";
     ctx.lineWidth = 1;
     ctx.font = "11px sans-serif";
-    ctx.fillStyle = "#374151";
+    ctx.fillStyle = "#52525b";
     for (let pct = 0; pct <= 100; pct += 20) {
       const y = padTop + chartH - (pct / 100) * chartH;
       ctx.beginPath();
@@ -1244,14 +1248,16 @@
 
         ctx.fillStyle = colors[pol];
         ctx.fillRect(x, y, barWidth, barH);
+        ctx.strokeStyle = borders[pol];
+        ctx.strokeRect(x, y, barWidth, barH);
 
-        ctx.fillStyle = "#064e3b";
+        ctx.fillStyle = "#18181b";
         ctx.font = "bold 10px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(`${val.toFixed(0)}%`, x + barWidth / 2, y - 4);
       });
 
-      ctx.fillStyle = "#064e3b";
+      ctx.fillStyle = "#18181b";
       ctx.font = "bold 12px sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(label, groupCenter, padTop + chartH + 22);
